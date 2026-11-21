@@ -3,12 +3,36 @@ title = "Shell"
 description = "The frame: title bar on top; rail, sidebar and page below. Full viewport height, and only the main area scrolls."
 weight = 1
 [extra]
+a11y = ["Use landmarks: <header> for the title bar, <nav aria-label> for the rail, <aside aria-label> for the sidebar, <main> for the page.", "Only one region scrolls, so keyboard scrolling (Space, Page Down) always moves the content people are reading."]
 status = "draft"
 adapters = ["core"]
 files = ["core.css", "core.js", "examples/app.html"]
 demo = "/patterns/shell/examples/app.html"
 demo_height = 560
 demo_hint = "The complete shell. Everything on the pattern pages that follow lives in this one example."
+[extra.api]
+class = [
+  { name = ".ws-shell", text = "The frame: a grid of rail, sidebar and page under the title bar, with the inset panel drawn around sidebar and page." },
+  { name = ".ws-page", text = "The page column: main scroll area, optional note, optional footer." },
+  { name = ".ws-page__main", text = "The only scroll area in the shell." },
+  { name = ".ws-page__content", text = "The reading column, at most --ws-size-content wide. Rises in on entry." },
+  { name = ".ws-page__note", text = "A small muted note above the footer." },
+  { name = ".ws-page__footer", text = "Pinned to the bottom of the page; the composer goes here." }
+]
+attribute = [
+  { name = "data-ws-shell", text = "On .ws-shell: lets init() attach the shell behaviour." },
+  { name = "data-ws-stagger", text = "On a container inside the shell: its children cascade in." }
+]
+css_var = [
+  { name = "--ws-size-rail", text = "Rail column width. Default 52px." },
+  { name = "--ws-size-sidebar", text = "Sidebar column width on desktop. Default 288px." },
+  { name = "--ws-size-content", text = "Maximum width of the reading column and composer. Default 760px." },
+  { name = "--ws-radius-panel", text = "Corner radius of the inner panel. Default 12px." },
+  { name = "--ws-size-panel-inset", text = "Gap between the panel and the window's right and bottom edges. Default 8px." }
+]
+js = [
+  { name = "attachShell(element)", text = "Staggers [data-ws-stagger] children. Returns { destroy }." }
+]
 +++
 
 ## Why it looks like this

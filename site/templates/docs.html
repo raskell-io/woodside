@@ -17,7 +17,7 @@
 <div class="ws-shell" data-ws-shell>
   <header class="ws-titlebar">
     <div class="ws-titlebar__lead">
-      <a class="ws-titlebar__brand" href="{{ get_url(path='/') }}">
+      <a class="ws-titlebar__brand" href="{{ get_url(path='/', trailing_slash=true) }}">
         <svg class="ws-titlebar__mark" aria-hidden="true"><use href="#i-mark"/></svg>
         <span class="ws-titlebar__wordmark">Woodside</span>
       </a>
@@ -35,6 +35,9 @@
           <span>Search</span>
           <kbd class="ws-kbd" data-site-mod>⌘K</kbd>
         </button>
+        <a class="ws-icon-button" href="{{ config.extra.repo }}" target="_blank" rel="noopener" aria-label="Woodside on GitHub" data-tip="GitHub" data-tip-side="bottom">
+          <svg class="ws-icon" aria-hidden="true"><use href="#i-code"/></svg>
+        </a>
         <button class="ws-icon-button" type="button" data-site-theme aria-label="Theme: system" data-tip="Theme: system" data-tip-side="bottom">
           <svg class="ws-icon" aria-hidden="true"><use href="#i-auto"/></svg>
         </button>
@@ -46,7 +49,7 @@
     <ul class="ws-rail__apps">
       {%- for a in [["home", "/", "Home", "i-home"], ["guide", "/docs/", "Guide", "i-book"], ["patterns", "/patterns/", "Patterns", "i-shapes"], ["tokens", "/docs/tokens/", "Tokens", "i-swatch"]] %}
       <li data-ws-app="{{ a[0] }}">
-        <a class="ws-rail__app" href="{{ get_url(path=a[1]) }}"{% if app == a[0] %} aria-current="page"{% endif %} data-tip="{{ a[2] }}" data-tip-side="right">
+        <a class="ws-rail__app" href="{{ get_url(path=a[1], trailing_slash=true) }}"{% if app == a[0] %} aria-current="page"{% endif %} data-tip="{{ a[2] }}" data-tip-side="right">
           <svg class="ws-icon" aria-hidden="true"><use href="#{{ a[3] }}"/></svg>
           <span class="ws-sr-only">{{ a[2] }}</span>
         </a>
@@ -87,7 +90,7 @@
         <section class="ws-sidebar__section" aria-labelledby="nav-ref">
           <h2 class="ws-sidebar__heading" id="nav-ref">Reference</h2>
           <ul class="ws-sidebar__list">
-            <li><a class="ws-sidebar__link" href="{{ get_url(path='/docs/tokens/') }}"{% if "/docs/tokens" in here %} aria-current="page"{% endif %}><span class="ws-sidebar__label">Design tokens</span></a></li>
+            <li><a class="ws-sidebar__link" href="{{ get_url(path='/docs/tokens/', trailing_slash=true) }}"{% if "/docs/tokens" in here %} aria-current="page"{% endif %}><span class="ws-sidebar__label">Design tokens</span></a></li>
           </ul>
         </section>
       </nav>
@@ -99,11 +102,30 @@
   </aside>
 
   <main class="ws-page">
-    <div class="ws-page__main" data-ws-scroll>
-      <article class="ws-page__content site-doc">
-        {% block doc_content %}{% endblock doc_content %}
-        {% block pager %}{% endblock pager %}
-      </article>
+    <div class="ws-page__main" data-ws-scroll id="top">
+      <div class="ws-page__content site-doc">
+        <nav class="site-crumbs" aria-label="Breadcrumb">{% block crumbs %}{% endblock crumbs %}</nav>
+        {% block doc_head %}{% endblock doc_head %}
+        {% block doc_wide %}{% endblock doc_wide %}
+        <div class="site-doc__grid">
+          <article class="site-doc__body">
+            {% block doc_content %}{% endblock doc_content %}
+            {% block pager %}{% endblock pager %}
+            <footer class="site-doc__foot">
+              {%- if page is defined %}{% set source = page.relative_path %}{% else %}{% set source = section.relative_path %}{% endif %}
+              <a href="{{ config.extra.repo }}/blob/main/site/content/{{ source }}" target="_blank" rel="noopener">
+                <svg class="ws-icon" aria-hidden="true"><use href="#i-edit"/></svg>Edit this page on GitHub</a>
+              <a href="{{ config.extra.repo }}/issues/new" target="_blank" rel="noopener">
+                <svg class="ws-icon" aria-hidden="true"><use href="#i-flag"/></svg>Report an issue</a>
+            </footer>
+          </article>
+          <aside class="site-toc" aria-labelledby="toc-title" hidden>
+            <p class="site-toc__title" id="toc-title">On this page</p>
+            <ul class="site-toc__list" data-site-toc></ul>
+            <a class="site-toc__top" href="#top">Back to top</a>
+          </aside>
+        </div>
+      </div>
     </div>
   </main>
 </div>
@@ -120,7 +142,7 @@
 
 {#- Every page and its headings, for the palette. Each entry ends with a comma; the final null is dropped in site.js. -#}
 <script type="application/json" id="site-index">[
-  {"label": "Home", "href": "{{ get_url(path='/') }}", "group": "Pages"},
+  {"label": "Home", "href": "{{ get_url(path='/', trailing_slash=true) }}", "group": "Pages"},
   {"label": {{ docs.title | json_encode() | safe }}, "href": "{{ docs.permalink }}", "group": "Guide"},
   {%- for p in docs.pages %}
   {"label": {{ p.title | json_encode() | safe }}, "href": "{{ p.permalink }}", "group": {% if p.slug == "tokens" %}"Reference"{% else %}"Guide"{% endif %}, "keywords": {{ p.description | default(value="") | json_encode() | safe }}},

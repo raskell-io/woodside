@@ -1,12 +1,15 @@
 {% extends "docs.html" %}
 
-{% block doc_content %}
-{%- set inv = load_data(path="data/invariants.json") %}
+{% block crumbs %}{% set crumb_section = "Patterns" %}{% set crumb_href = false %}{% set crumb_page = false %}{% include "partials/crumb.html" %}{% endblock crumbs %}
+{% block doc_head %}
 <header class="site-doc__head">
-  <p class="site-eyebrow">Patterns</p>
   <h1>{{ section.title }}</h1>
   <p class="site-lead">{{ section.description }}</p>
 </header>
+{% endblock doc_head %}
+{% block doc_content %}
+{%- set inv = load_data(path="data/invariants.json") %}
+
 <div class="site-prose">{{ section.content | safe }}</div>
 
 <ul class="site-cards">

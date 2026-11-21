@@ -1,0 +1,5 @@
+{#- Breadcrumb: Docs › section › page. Set `crumb_section` (title) and `crumb_href`. -#}
+<a href="{{ get_url(path='/docs/', trailing_slash=true) }}">Docs</a>
+<svg class="ws-icon" aria-hidden="true"><use href="#i-chevron"/></svg>
+{%- if crumb_href %}<a href="{{ crumb_href }}">{{ crumb_section }}</a>{% else %}<span>{{ crumb_section }}</span>{% endif %}
+{%- if crumb_page %}<svg class="ws-icon" aria-hidden="true"><use href="#i-chevron"/></svg><span aria-current="page">{{ crumb_page }}</span>{% endif %}

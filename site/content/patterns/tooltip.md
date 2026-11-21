@@ -3,6 +3,7 @@ title = "Tooltip"
 description = "Attribute-driven tips in CSS alone: a short pause before they show, none before they go."
 weight = 7
 [extra]
+a11y = ["The tip is not exposed to assistive tech; the element needs its own accessible name.", "Tips show on keyboard focus as well as on hover."]
 status = "draft"
 adapters = ["core"]
 files = ["core.css"]
@@ -10,6 +11,18 @@ demo = "/patterns/shell/examples/app.html"
 demo_height = 360
 demo_hint = "Hover the rail icons and the title bar buttons."
 invariant_note = "Tested through the rail: `rail.tooltip-delay` checks the delay, the placement and that keyboard focus shows the tip too."
+[extra.api]
+class = [
+  ]
+attribute = [
+  { name = "data-tip", text = "The tip's text." },
+  { name = "data-tip-side", text = "top (default), right, bottom or left." }
+]
+css_var = [
+  { name = "--ws-motion-duration-tooltip-delay", text = "Pause before a tip shows. Default 120ms." }
+]
+js = [
+  ]
 +++
 
 ## Why it looks like this

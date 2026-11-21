@@ -18,5 +18,6 @@ style = "class"
 theme = "github-light"
 
 [extra]
+repo = "https://github.com/raskell-io/woodside"
 version = "0.1.0"
 status = "Milestone 1 · pre-release"

@@ -8,38 +8,99 @@
 {%- endif %}
 {% endblock title_actions %}
 
-{% block doc_content %}
-{%- set inv = load_data(path="data/invariants.json") %}
+{% block crumbs %}{% set crumb_section = "Patterns" %}{% set crumb_href = get_url(path='/patterns/', trailing_slash=true) %}{% set crumb_page = page.title %}{% include "partials/crumb.html" %}{% endblock crumbs %}
+
+{% block doc_head %}
 {%- set id = page.slug %}
 <header class="site-doc__head">
-  <p class="site-eyebrow">Pattern <span class="site-pill site-pill--{{ page.extra.status }}">{{ page.extra.status }}</span></p>
-  <h1>{{ page.title }}</h1>
+  <h1>{{ page.title }} <span class="site-pill site-pill--{{ page.extra.status }}">{{ page.extra.status }}</span></h1>
   <p class="site-lead">{{ page.description }}</p>
-  <dl class="site-facts">
-    <div><dt>Adapters</dt><dd>{% for a in ["core", "svelte", "react", "phoenix"] %}<span class="site-adapter{% if a in page.extra.adapters %} is-ready{% endif %}">{{ a }}</span>{% endfor %}</dd></div>
-    <div><dt>Files</dt><dd>{% for f in page.extra.files %}<code>patterns/{{ id }}/{{ f }}</code>{% if not loop.last %} {% endif %}{% endfor %}</dd></div>
-    {%- if page.extra.depends_on %}
-    <div><dt>Builds on</dt><dd>{% for d in page.extra.depends_on %}<a href="{{ get_url(path='/patterns/' ~ d ~ '/') }}">{{ d }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd></div>
-    {%- endif %}
-  </dl>
+  <div class="site-head-links">
+    <a class="site-chip" href="{{ config.extra.repo }}/tree/main/patterns/{{ id }}" target="_blank" rel="noopener"><svg class="ws-icon" aria-hidden="true"><use href="#i-code"/></svg>Source</a>
+    <a class="site-chip" href="{{ config.extra.repo }}/blob/main/tests/{{ id }}.spec.js" target="_blank" rel="noopener"><svg class="ws-icon" aria-hidden="true"><use href="#i-shield"/></svg>Tests</a>
+    {%- for a in ["core", "svelte", "react", "phoenix"] %}
+    <span class="site-chip site-chip--adapter{% if a in page.extra.adapters %} is-ready{% endif %}" title="{% if a in page.extra.adapters %}Available{% else %}Planned{% endif %}">{{ a }}</span>
+    {%- endfor %}
+  </div>
 </header>
+{% endblock doc_head %}
 
+{% block doc_wide %}
 {%- if page.extra.demo %}
-<figure class="site-demo">
+{%- set source = load_data(path="static" ~ page.extra.demo, format="plain") %}
+<figure class="site-demo site-tabs" data-site-tabs>
   <div class="site-demo__chrome">
-    <span class="site-demo__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <div class="site-tabs__list" role="tablist" aria-label="Example">
+      <button class="site-tabs__tab" type="button" role="tab" aria-selected="true" aria-controls="demo-preview" id="tab-preview">Preview</button>
+      <button class="site-tabs__tab" type="button" role="tab" aria-selected="false" aria-controls="demo-code" id="tab-code" tabindex="-1">Code</button>
+    </div>
     <span class="site-demo__path">{{ page.extra.demo }}</span>
     <a class="site-demo__open" href="{{ page.extra.demo }}" target="_blank" rel="noopener">Open<svg class="ws-icon" aria-hidden="true"><use href="#i-external"/></svg></a>
   </div>
-  <iframe class="site-demo__frame" src="{{ page.extra.demo }}" title="Live example: {{ page.title }}" loading="lazy" style="height: {{ page.extra.demo_height | default(value=520) }}px"></iframe>
+  <div class="site-tabs__panel" role="tabpanel" id="demo-preview" aria-labelledby="tab-preview">
+    <iframe class="site-demo__frame" src="{{ page.extra.demo }}" title="Live example: {{ page.title }}" loading="lazy" style="height: {{ page.extra.demo_height | default(value=520) }}px"></iframe>
+  </div>
+  <div class="site-tabs__panel site-demo__code site-prose" role="tabpanel" id="demo-code" aria-labelledby="tab-code" hidden style="height: {{ page.extra.demo_height | default(value=520) }}px">
+{% filter markdown | safe %}
+```html
+{{ source | safe }}
+```
+{% endfilter %}
+  </div>
   {%- if page.extra.demo_hint %}<figcaption>{{ page.extra.demo_hint | markdown(inline=true) | safe }}</figcaption>{% endif %}
 </figure>
 {%- endif %}
+{% endblock doc_wide %}
+
+{% block doc_content %}
+{%- set inv = load_data(path="data/invariants.json") %}
+{%- set id = page.slug %}
+
+<h2 class="site-h2" id="installation">Installation</h2>
+<p class="site-muted">Nothing is published to a registry yet. Copy the pattern into your project, or use the bundle from <code>packages/core/dist</code>, which includes it. See <a href="{{ get_url(path='/docs/', trailing_slash=true) }}">Getting started</a>.</p>
+<div class="site-prose">
+{% filter markdown | safe %}
+```sh
+git clone {{ config.extra.repo }}.git
+
+# {{ page.extra.files | join(sep=", ") }}
+cp -r woodside/patterns/{{ id }} your-app/woodside/patterns/{{ id }}
+```
+{% endfilter %}
+</div>
 
 <div class="site-prose">{{ page.content | safe }}</div>
 
+{%- if page.extra.api %}
+<h2 class="site-h2" id="api-reference">API reference</h2>
+{%- for kind in [["class", "Classes"], ["attribute", "Attributes"], ["css_var", "CSS variables"], ["js", "JavaScript"]] %}
+{%- set rows = page.extra.api[kind[0]] %}
+{%- if rows | length > 0 %}
+<h3 class="site-h3" id="api-{{ kind[0] | replace(from='_', to='-') }}">{{ kind[1] }}</h3>
+<div class="site-table-wrap">
+<table class="site-table site-api">
+  <thead><tr><th scope="col">Name</th><th scope="col">Description</th></tr></thead>
+  <tbody>
+  {%- for r in rows %}
+    <tr><td><code>{{ r.name }}</code></td><td>{{ r.text }}</td></tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+{%- endif %}
+{%- endfor %}
+{%- endif %}
+
+{%- if page.extra.a11y or page.extra.keyboard %}
+<h2 class="site-h2" id="accessibility">Accessibility</h2>
+{%- if page.extra.a11y %}
+<ul class="site-checks">
+  {%- for note in page.extra.a11y %}<li><svg class="ws-icon" aria-hidden="true"><use href="#i-check"/></svg><span>{{ note }}</span></li>{% endfor %}
+</ul>
+{%- endif %}
 {%- if page.extra.keyboard %}
-<h2 id="keyboard" class="site-h2">Keyboard</h2>
+<h3 class="site-h3" id="keyboard">Keyboard</h3>
+<div class="site-table-wrap">
 <table class="site-table">
   <thead><tr><th scope="col">Keys</th><th scope="col">Where</th><th scope="col">Effect</th></tr></thead>
   <tbody>
@@ -48,10 +109,13 @@
   {%- endfor %}
   </tbody>
 </table>
+</div>
+{%- endif %}
 {%- endif %}
 
 {%- if page.extra.events %}
-<h2 id="events" class="site-h2">Events</h2>
+<h2 class="site-h2" id="events">Events</h2>
+<div class="site-table-wrap">
 <table class="site-table">
   <thead><tr><th scope="col">Event</th><th scope="col">Detail</th><th scope="col">When</th></tr></thead>
   <tbody>
@@ -60,10 +124,11 @@
   {%- endfor %}
   </tbody>
 </table>
+</div>
 {%- endif %}
 
 {%- set mine = inv.patterns[id] | default(value=[]) %}
-<h2 id="invariants" class="site-h2">Invariants</h2>
+<h2 class="site-h2" id="invariants">Invariants</h2>
 <p class="site-muted">What must survive any adaptation. Each line is a Playwright test in the repository; an adaptation that breaks one has lost something the pattern exists for.</p>
 {%- if mine | length > 0 %}
 <ul class="site-invariants">
@@ -71,7 +136,7 @@
   <li>
     <svg class="ws-icon" aria-hidden="true"><use href="#i-check"/></svg>
     <div><span class="site-invariants__text">{{ i.text }}</span>
-    <code class="site-invariants__id">{{ i.id }} · {{ i.file }}:{{ i.line }}</code></div>
+    <a class="site-invariants__id" href="{{ config.extra.repo }}/blob/main/{{ i.file }}#L{{ i.line }}" target="_blank" rel="noopener">{{ i.id }} · {{ i.file }}:{{ i.line }}</a></div>
   </li>
   {%- endfor %}
 </ul>

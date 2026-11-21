@@ -1,10 +1,10 @@
 {% extends "docs.html" %}
-{% block doc_content %}
+{% block crumbs %}{% if page.slug == "tokens" %}{% set crumb_section = "Reference" %}{% else %}{% set crumb_section = "Guide" %}{% endif %}{% set crumb_href = false %}{% set crumb_page = page.title %}{% include "partials/crumb.html" %}{% endblock crumbs %}
+{% block doc_head %}
 <header class="site-doc__head">
-  <p class="site-eyebrow">{% if page.slug == "tokens" %}Reference{% else %}Guide{% endif %}</p>
   <h1>{{ page.title }}</h1>
   {% if page.description %}<p class="site-lead">{{ page.description }}</p>{% endif %}
 </header>
-<div class="site-prose">{{ page.content | safe }}</div>
-{% endblock doc_content %}
+{% endblock doc_head %}
+{% block doc_content %}<div class="site-prose">{{ page.content | safe }}</div>{% endblock doc_content %}
 {% block pager %}{% set prev = page.lower %}{% if not prev %}{% set prev = get_section(path="docs/_index.md") %}{% endif %}{% set next = page.higher %}{% include "partials/pager.html" %}{% endblock pager %}

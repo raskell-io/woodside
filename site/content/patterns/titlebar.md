@@ -3,6 +3,7 @@ title = "Title bar"
 description = "A quiet 44 px bar. Its leading area is exactly as wide as the rail and sidebar and moves with them."
 weight = 2
 [extra]
+a11y = ["Make the page title the page's <h1>.", "Icon-only actions need aria-label; the tooltip is visual only.", "The toggle's aria-expanded is kept in sync by the sidebar."]
 status = "draft"
 adapters = ["core"]
 files = ["core.css"]
@@ -10,6 +11,25 @@ depends_on = ["shell", "sidebar"]
 demo = "/patterns/shell/examples/app.html"
 demo_height = 360
 demo_hint = "Collapse the sidebar with the button in the title bar and watch the leading area follow the sidebar exactly."
+[extra.api]
+class = [
+  { name = ".ws-titlebar", text = "The bar. Spans all shell columns and reuses them through subgrid." },
+  { name = ".ws-titlebar__lead", text = "Leading area over rail + sidebar." },
+  { name = ".ws-titlebar__brand", text = "Link holding the mark and the wordmark; fades out when collapsed." },
+  { name = ".ws-titlebar__mark", text = "The brand mark, 24px." },
+  { name = ".ws-titlebar__wordmark", text = "The product name." },
+  { name = ".ws-titlebar__toggle", text = "The sidebar toggle, pinned to the lead's right edge." },
+  { name = ".ws-titlebar__bar", text = "Holds the title and the actions, over the page column." },
+  { name = ".ws-titlebar__title", text = "The page title; one line, truncated with an ellipsis." },
+  { name = ".ws-titlebar__actions", text = "Icon buttons and the page menu, never squeezed." }
+]
+attribute = [
+  ]
+css_var = [
+  { name = "--ws-size-titlebar", text = "Height. Default 44px." }
+]
+js = [
+  ]
 +++
 
 ## Why it looks like this

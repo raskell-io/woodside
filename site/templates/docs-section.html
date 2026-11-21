@@ -1,10 +1,10 @@
 {% extends "docs.html" %}
-{% block doc_content %}
+{% block crumbs %}{% set crumb_section = "Guide" %}{% set crumb_href = false %}{% set crumb_page = section.title %}{% include "partials/crumb.html" %}{% endblock crumbs %}
+{% block doc_head %}
 <header class="site-doc__head">
-  <p class="site-eyebrow">Guide</p>
   <h1>{{ section.title }}</h1>
   {% if section.description %}<p class="site-lead">{{ section.description }}</p>{% endif %}
 </header>
-<div class="site-prose">{{ section.content | safe }}</div>
-{% endblock doc_content %}
-{% block pager %}{% set next = section.pages | first %}{% include "partials/pager.html" %}{% endblock pager %}
+{% endblock doc_head %}
+{% block doc_content %}<div class="site-prose">{{ section.content | safe }}</div>{% endblock doc_content %}
+{% block pager %}{% set prev = false %}{% set next = section.pages | first %}{% include "partials/pager.html" %}{% endblock pager %}

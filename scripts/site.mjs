@@ -7,6 +7,7 @@
 // the invariant lists from the test titles in tests/*.spec.js, and the live demos are the pattern examples.
 
 import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { gzipSync } from 'node:zlib';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { join } from 'node:path';
@@ -60,6 +61,26 @@ async function invariantsData() {
   return { total, patterns: out };
 }
 
+/** Numbers for the landing page, measured from the build rather than typed in. */
+async function statsData(tokens, invariants) {
+  const dist = join(ROOT, 'packages/core/dist');
+  let js = '';
+  for (const id of await readdir(join(dist, 'patterns'))) js += await readFile(join(dist, 'patterns', id, 'core.js'), 'utf8');
+  js += await readFile(join(dist, 'woodside.js'), 'utf8');
+  const css = await readFile(join(dist, 'woodside.css'), 'utf8');
+  const kb = (text) => Math.round((gzipSync(text).length / 1024) * 10) / 10;
+  const pkg = JSON.parse(await readFile(join(ROOT, 'package.json'), 'utf8'));
+  return {
+    patterns: Object.keys(invariants.patterns).filter((p) => p !== 'foundation').length + 1, // + tooltip (tested via rail)
+    invariants: invariants.total,
+    tokens: tokens.tokens.length,
+    css_kb: kb(css),
+    js_kb: kb(js),
+    total_kb: Math.round(kb(css) + kb(js)),
+    dependencies: Object.keys(pkg.dependencies ?? {}).length,
+  };
+}
+
 async function prepare() {
   await run('node', [join(ROOT, 'packages/core/build.mjs')]);
 
@@ -75,9 +96,11 @@ async function prepare() {
   }
 
   await mkdir(DATA, { recursive: true });
-  await writeFile(join(DATA, 'tokens.json'), JSON.stringify(await tokensData(), null, 2));
+  const tokens = await tokensData();
+  await writeFile(join(DATA, 'tokens.json'), JSON.stringify(tokens, null, 2));
   const invariants = await invariantsData();
   await writeFile(join(DATA, 'invariants.json'), JSON.stringify(invariants, null, 2));
+  await writeFile(join(DATA, 'stats.json'), JSON.stringify(await statsData(tokens, invariants), null, 2));
   console.log(`site: prepared (${invariants.total} invariants)`);
 }
 

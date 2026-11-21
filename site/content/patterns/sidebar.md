@@ -3,6 +3,7 @@ title = "Sidebar"
 description = "About 288 px of navigation that collapses without reflowing, remembers its state, and becomes an overlay on narrow screens."
 weight = 4
 [extra]
+a11y = ["A collapsed sidebar is hidden from focus and from screen readers.", "Opening the overlay moves focus into it; Escape closes it and returns focus to the toggle."]
 status = "draft"
 adapters = ["core"]
 files = ["core.css", "core.js"]
@@ -18,6 +19,29 @@ effect = "Closes the overlay; focus returns to the toggle"
 name = "sidebar-change"
 detail = "{ state, overlay }"
 when = "Collapsed or expanded (`overlay: false`), or the overlay opened or closed (`overlay: true`)"
+[extra.api]
+class = [
+  { name = ".ws-sidebar", text = "The sidebar column (or overlay on narrow screens)." },
+  { name = ".ws-sidebar__inner", text = "Keeps its full width while the column animates." },
+  { name = ".ws-sidebar__head", text = "Top area for the primary \"new\" action." },
+  { name = ".ws-sidebar__body", text = "The scrolling list of sections." },
+  { name = ".ws-sidebar__section · __heading · __list", text = "A titled group of links." },
+  { name = ".ws-sidebar__link · __label", text = "A link; aria-current marks the current one; the label truncates." },
+  { name = ".ws-sidebar__foot", text = "Optional footer." }
+]
+attribute = [
+  { name = "data-ws-sidebar", text = "On .ws-sidebar: lets init() attach it." },
+  { name = "data-ws-sidebar-toggle", text = "On any button that toggles it (with aria-controls)." },
+  { name = "data-sidebar", text = "On <html>: \"collapsed\" or \"expanded\". Persisted." },
+  { name = "data-sidebar-overlay", text = "On <html>: \"open\" while the narrow-screen overlay is open. Never persisted." }
+]
+css_var = [
+  ]
+js = [
+  { name = "attachSidebar(element, { storageKey, breakpoint, root })", text = "Returns the controller below." },
+  { name = "toggle() · collapse() · expand()", text = "Desktop: collapse or expand. Narrow: open or close the overlay." },
+  { name = "isCollapsed() · isOverlayOpen()", text = "Read the state." }
+]
 +++
 
 ## Why it looks like this

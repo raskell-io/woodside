@@ -95,3 +95,101 @@ for (const pre of document.querySelectorAll('.site-prose pre')) {
   });
   wrap.append(button);
 }
+
+// --- "On this page": built from the article's headings, with a marker that follows the reading ---
+const toc = document.querySelector('[data-site-toc]');
+const scroller = document.querySelector('.ws-page__main');
+if (toc && scroller) {
+  const headings = [...document.querySelectorAll('.site-doc__body :is(h2, h3)[id]')].filter((h) => !h.closest('.site-demo'));
+  if (headings.length >= 2) {
+    const links = new Map();
+    for (const h of headings) {
+      const li = document.createElement('li');
+      li.className = `site-toc__item site-toc__item--${h.tagName.toLowerCase()}`;
+      const a = document.createElement('a');
+      a.href = `#${h.id}`;
+      a.textContent = h.textContent.replace(/#\s*$/, '').trim();
+      li.append(a);
+      toc.append(li);
+      links.set(h, a);
+    }
+    const marker = document.createElement('span');
+    marker.className = 'site-toc__marker';
+    marker.setAttribute('aria-hidden', 'true');
+    toc.prepend(marker);
+    toc.closest('.site-toc').hidden = false;
+
+    let current = null;
+    const update = () => {
+      const top = scroller.getBoundingClientRect().top + 160;
+      let active = headings[0];
+      for (const h of headings) if (h.getBoundingClientRect().top <= top) active = h;
+      // At the very bottom, the last heading wins even if it never reaches the top.
+      if (scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 4) active = headings.at(-1);
+      if (active === current) return;
+      links.get(current)?.removeAttribute('aria-current');
+      current = active;
+      const link = links.get(active);
+      link.setAttribute('aria-current', 'true');
+      marker.style.transform = `translateY(${link.offsetTop}px)`;
+      marker.style.height = `${link.offsetHeight}px`;
+      marker.classList.add('is-visible');
+    };
+    let ticking = false;
+    scroller.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => { ticking = false; update(); });
+    }, { passive: true });
+    requestAnimationFrame(update);
+  }
+}
+
+// --- tabs (Preview / Code) ---
+for (const tabs of document.querySelectorAll('[data-site-tabs]')) {
+  const list = tabs.querySelector('[role="tablist"]');
+  const all = [...list.querySelectorAll('[role="tab"]')];
+  const show = (tab, focus = false) => {
+    for (const t of all) {
+      const selected = t === tab;
+      t.setAttribute('aria-selected', String(selected));
+      t.tabIndex = selected ? 0 : -1;
+      document.getElementById(t.getAttribute('aria-controls')).hidden = !selected;
+    }
+    if (focus) tab.focus();
+  };
+  list.addEventListener('click', (e) => {
+    const tab = e.target.closest('[role="tab"]');
+    if (tab) show(tab);
+  });
+  list.addEventListener('keydown', (e) => {
+    const i = all.indexOf(document.activeElement);
+    if (i === -1) return;
+    const next = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+    if (next) {
+      e.preventDefault();
+      show(all[(i + next + all.length) % all.length], true);
+    } else if (e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      show(e.key === 'Home' ? all[0] : all.at(-1), true);
+    }
+  });
+}
+
+// --- copy buttons for one-line commands ---
+for (const button of document.querySelectorAll('[data-site-copy]')) {
+  button.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(button.getAttribute('data-site-copy'));
+      const use = button.querySelector('use');
+      use?.setAttribute('href', '#i-check');
+      button.classList.add('is-copied');
+      setTimeout(() => {
+        use?.setAttribute('href', '#i-copy');
+        button.classList.remove('is-copied');
+      }, 1400);
+    } catch {
+      /* clipboard unavailable */
+    }
+  });
+}
