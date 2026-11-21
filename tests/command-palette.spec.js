@@ -148,3 +148,31 @@ test('command-palette.server-results: server-rendered results get the same selec
   await expect(page).toHaveURL(/#r0$/);
   await expect(page.locator('.ws-palette')).not.toHaveAttribute('open', '');
 });
+
+test('command-palette.highlight-follows-selection: one highlight glides to the selected entry and covers it exactly', async ({ page }) => {
+  await page.goto(LOCAL);
+  await ready(page, 'palette');
+  await open(page);
+  const highlight = page.locator('.ws-palette__highlight');
+  await expect(highlight).toHaveCount(1);
+  const aligned = async () => {
+    const [h, o] = await Promise.all([highlight.boundingBox(), page.locator('[role="option"][aria-selected="true"]').boundingBox()]);
+    return ['x', 'y', 'width', 'height'].every((k) => Math.abs(h[k] - o[k]) < 1);
+  };
+  await expect.poll(aligned).toBe(true);
+
+  // Moving the selection animates: right after the key press the highlight is still on its way.
+  const start = (await highlight.boundingBox()).y;
+  await page.keyboard.press('ArrowDown');
+  await page.keyboard.press('ArrowDown');
+  const midway = (await highlight.boundingBox()).y;
+  await expect.poll(aligned).toBe(true);
+  const end = (await highlight.boundingBox()).y;
+  expect(end).toBeGreaterThan(start);
+  expect(midway).toBeLessThan(end);
+
+  // A new result set puts it on the first entry, and it survives the listbox being re-rendered.
+  await page.keyboard.type('theme');
+  await expect(highlight).toHaveCount(1);
+  await expect.poll(aligned).toBe(true);
+});

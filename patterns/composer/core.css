@@ -64,14 +64,18 @@
     transition:
       background-color var(--ws-motion-duration-fast) var(--ws-motion-ease-out),
       color var(--ws-motion-duration-fast) var(--ws-motion-ease-out),
-      transform var(--ws-motion-duration-fast) var(--ws-motion-ease-spring);
+      transform var(--ws-motion-duration-base) var(--ws-motion-ease-spring);
   }
   .ws-composer__send:active:not(:disabled) { transform: scale(0.97); }
+  /* Resting a little smaller while there is nothing to send; it springs up when there is. */
   .ws-composer__send:disabled {
     background: var(--ws-color-hover);
     color: var(--ws-color-ink-faint);
     cursor: default;
+    transform: scale(0.9);
   }
+  .ws-composer__send .ws-icon { transition: transform var(--ws-motion-duration-base) var(--ws-motion-ease-spring); }
+  .ws-composer__send:disabled .ws-icon { transform: translateY(2px); }
   .ws-composer[aria-busy="true"] { opacity: 1; }
   .ws-composer[aria-busy="true"] .ws-composer__send { cursor: progress; }
 }

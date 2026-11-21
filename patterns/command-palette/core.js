@@ -7,7 +7,7 @@
 //     server (or any code) replaces the listbox's children; the palette only handles selection.
 // Any change to the listbox's children resets the selection to the first option.
 
-import { attachOnce, emit, isModKey, uid, tokenNumber, afterMotion } from '../foundation/core.js';
+import { attachOnce, emit, isModKey, uid, tokenNumber, afterMotion, prefersReducedMotion, stagger } from '../foundation/core.js';
 
 const DEFAULTS = {
   hotkey: true, // Cmd/Ctrl+K opens and closes
@@ -44,10 +44,38 @@ function createPalette(dialog, opts) {
   const selected = () => list.querySelector('[role="option"][aria-selected="true"]');
   const isOpen = () => dialog.open && !closing;
 
-  function select(option, { scroll = true } = {}) {
+  // One highlight that glides from entry to entry, instead of a background that blinks between rows.
+  // It lives inside the listbox so it scrolls with the entries; renderers that replace the listbox's
+  // children drop it, and the observer below puts it back.
+  const highlight = document.createElement('li');
+  highlight.className = 'ws-palette__highlight';
+  highlight.setAttribute('role', 'presentation');
+  highlight.setAttribute('aria-hidden', 'true');
+  highlight.hidden = true;
+
+  function moveHighlight(option, { instant = false } = {}) {
+    if (highlight.parentNode !== list) list.prepend(highlight);
+    if (!option) {
+      highlight.hidden = true;
+      return;
+    }
+    const wasHidden = highlight.hidden;
+    highlight.hidden = false;
+    if (instant || wasHidden) highlight.setAttribute('data-instant', '');
+    highlight.style.width = `${option.offsetWidth}px`;
+    highlight.style.height = `${option.offsetHeight}px`;
+    highlight.style.transform = `translate(${option.offsetLeft}px, ${option.offsetTop}px)`;
+    if (highlight.hasAttribute('data-instant')) {
+      void highlight.offsetWidth; // commit the jump before transitions come back
+      highlight.removeAttribute('data-instant');
+    }
+  }
+
+  function select(option, { scroll = true, instant = false } = {}) {
     for (const o of list.querySelectorAll('[role="option"][aria-selected="true"]')) {
       if (o !== option) o.setAttribute('aria-selected', 'false');
     }
+    moveHighlight(option, { instant });
     if (!option) {
       input.removeAttribute('aria-activedescendant');
       return;
@@ -56,6 +84,33 @@ function createPalette(dialog, opts) {
     option.setAttribute('aria-selected', 'true');
     input.setAttribute('aria-activedescendant', option.id);
     if (scroll) option.scrollIntoView({ block: 'nearest' });
+  }
+
+  // The panel eases to its new height when the results change, instead of snapping.
+  let lastHeight = null;
+  let heightAnimation = null;
+  function easeHeight() {
+    const running = heightAnimation?.playState === 'running';
+    const from = running ? dialog.getBoundingClientRect().height : lastHeight;
+    heightAnimation?.cancel();
+    const to = dialog.getBoundingClientRect().height;
+    lastHeight = to;
+    if (from === null || Math.abs(from - to) < 1 || prefersReducedMotion() || closing) return;
+    const easing = getComputedStyle(dialog).getPropertyValue('--ws-motion-ease-out').trim() || 'ease-out';
+    heightAnimation = dialog.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+      duration: tokenNumber('motion-duration-fast') || 160,
+      easing,
+    });
+  }
+
+  // On open, the first results cascade in.
+  let entering = false;
+  function cascade() {
+    if (!entering || !options().length) return;
+    entering = false;
+    stagger(list, { step: 18, max: 140, selector: ':scope > :is([role="option"], .ws-palette__group)' });
+    list.setAttribute('data-entering', '');
+    setTimeout(() => list.removeAttribute('data-entering'), (tokenNumber('motion-duration-base') || 280) + 160);
   }
 
   function move(step) {
@@ -74,11 +129,16 @@ function createPalette(dialog, opts) {
 
   // A new result set (from any renderer) resets the selection to the first entry, without scrolling
   // the page; the list itself goes back to the top.
-  const observer = new MutationObserver(() => {
+  const observer = new MutationObserver((records) => {
+    // Our own highlight going in or out is not a new result set.
+    const ours = records.every((r) => [...r.addedNodes, ...r.removedNodes].every((n) => n === highlight));
+    if (ours) return;
     list.scrollTop = 0;
     for (const o of options()) if (!o.hasAttribute('aria-selected')) o.setAttribute('aria-selected', 'false');
-    select(options()[0] ?? null, { scroll: false });
+    select(options()[0] ?? null, { scroll: false, instant: true });
     refreshEmpty();
+    cascade();
+    easeHeight();
   });
   observer.observe(list, { childList: true, subtree: true });
 
@@ -153,6 +213,9 @@ function createPalette(dialog, opts) {
     if (isOpen()) return;
     if (closing) finishClose();
     returnFocus = document.activeElement;
+    lastHeight = null;
+    entering = true;
+    highlight.hidden = true;
     dialog.showModal();
     input.value = '';
     input.focus();
@@ -169,6 +232,7 @@ function createPalette(dialog, opts) {
   async function close({ restoreFocus = true } = {}) {
     if (!isOpen()) return;
     closing = true;
+    heightAnimation?.cancel();
     dialog.setAttribute('data-closing', '');
     emit(dialog, 'palette-close');
     const target = returnFocus;

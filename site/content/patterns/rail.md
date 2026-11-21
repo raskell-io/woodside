@@ -3,6 +3,7 @@ title = "Rail"
 description = "A narrow strip of app icons with a springy active indicator, tooltips, badges, and pinned apps the user arranges."
 weight = 3
 [extra]
+a11y = ["Each app needs an accessible name (visually hidden text or aria-label).", "aria-current=\"page\" marks the active app for assistive tech, not only visually.", "Arrow keys, Home and End move between the rail's controls."]
 status = "draft"
 adapters = ["core"]
 files = ["core.css", "core.js"]
@@ -22,6 +23,31 @@ effect = "First / last control"
 name = "rail-change"
 detail = "{ pinned, reset? }"
 when = "Pinned apps or their order changed"
+[extra.api]
+class = [
+  { name = ".ws-rail", text = "The strip." },
+  { name = ".ws-rail__apps", text = "The list of apps." },
+  { name = ".ws-rail__app", text = "An app link or button. aria-current marks the active one." },
+  { name = ".ws-rail__badge", text = "A count on an app; use setBadge() so it is spoken too." },
+  { name = ".ws-rail__more", text = "The \"more apps\" button." },
+  { name = ".ws-rail__end", text = "Bottom group: palette opener, profile." }
+]
+attribute = [
+  { name = "data-ws-rail", text = "On .ws-rail: lets init() attach it." },
+  { name = "data-ws-default-pinned", text = "Comma-separated app ids pinned by default." },
+  { name = "data-ws-app", text = "On each <li>: the app id." },
+  { name = "hidden", text = "On an app's <li>: not pinned." }
+]
+css_var = [
+  { name = "--ws-size-rail-item", text = "App button size. Default 36px." }
+]
+js = [
+  { name = "attachRail(element, { storageKey })", text = "Returns the controller below." },
+  { name = "setActive(id)", text = "Makes an app current; the indicator glides there. Returns a promise." },
+  { name = "setBadge(id, count, { label })", text = "Shows a count (0 removes it), spoken as \"Name, 3 new\"." },
+  { name = "setPinned(ids) · resetPinned()", text = "Pins and orders apps, persisted; or back to the defaults." },
+  { name = "getPinned() · getApps() · getDefaults()", text = "Read the current arrangement." }
+]
 +++
 
 ## Why it looks like this
@@ -54,7 +80,7 @@ Every app is rendered; apps that are not pinned carry `hidden`. The tooltip is v
 
 ```js
 const rail = init().rail[0];        // or attachRail(element)
-rail.setActive('docs');             // moves aria-current and the indicator
+rail.setActive('docs');             // moves aria-current; the indicator glides there (view transition)
 rail.setBadge('tasks', 3);          // shows "3", read out as "Tasks, 3 new"; 0 removes it
 rail.setPinned(['chat', 'notes']);  // shows these, in this order; persists
 rail.resetPinned();                 // back to data-ws-default-pinned

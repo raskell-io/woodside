@@ -103,3 +103,33 @@ test('shell.panel-corners: sidebar and page sit in one panel, rounded at all fou
   expect(await panel()).toEqual(expanded);
   expect(await edges()).toEqual({ left: rail.right, top: title.bottom, right: 1200 - inset, bottom: 700 - inset });
 });
+
+test('shell.page-transitions: navigating keeps the frame still and moves the current markers, unless motion is reduced', async ({ page }) => {
+  await page.goto(APP);
+  const names = await page.evaluate(() => ({
+    titlebar: getComputedStyle(document.querySelector('.ws-titlebar')).viewTransitionName,
+    rail: getComputedStyle(document.querySelector('.ws-rail')).viewTransitionName,
+    sidebar: getComputedStyle(document.querySelector('.ws-sidebar')).viewTransitionName,
+    railCurrent: getComputedStyle(document.querySelector('.ws-rail__app[aria-current]')).viewTransitionName,
+    linkCurrent: getComputedStyle(document.querySelector('.ws-sidebar__link[aria-current]')).viewTransitionName,
+    other: getComputedStyle(document.querySelector('.ws-rail__app:not([aria-current])')).viewTransitionName,
+  }));
+  expect(names).toEqual({
+    titlebar: 'ws-titlebar', rail: 'ws-rail', sidebar: 'ws-sidebar',
+    railCurrent: 'ws-rail-current', linkCurrent: 'ws-sidebar-current', other: 'none',
+  });
+  // Cross-document transitions are on, and switched off under reduced motion.
+  const rules = await page.evaluate(() => {
+    const found = [];
+    const walk = (list, media) => {
+      for (const r of list) {
+        if (r.constructor.name === 'CSSViewTransitionRule') found.push({ media, navigation: r.navigation });
+        else if (r.cssRules) walk(r.cssRules, r.media?.mediaText ?? media);
+      }
+    };
+    for (const sheet of document.styleSheets) walk(sheet.cssRules, null);
+    return found;
+  });
+  expect(rules).toContainEqual({ media: null, navigation: 'auto' });
+  expect(rules).toContainEqual({ media: '(prefers-reduced-motion: reduce)', navigation: 'none' });
+});

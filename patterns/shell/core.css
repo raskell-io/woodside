@@ -98,3 +98,39 @@
     .ws-page__footer { padding: var(--ws-space-2) var(--ws-space-3) var(--ws-space-3); }
   }
 }
+
+/* Navigating between pages (multi-page apps, server-rendered sites): the frame holds still while the
+   content cross-fades, and the current rail app and sidebar link glide to their new places.
+   Browsers without cross-document view transitions simply navigate. To opt out, add
+   `@view-transition { navigation: none; }` to your own CSS. */
+@view-transition { navigation: auto; }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+
+@layer woodside.patterns {
+  .ws-titlebar { view-transition-name: ws-titlebar; }
+  .ws-rail { view-transition-name: ws-rail; }
+  .ws-sidebar { view-transition-name: ws-sidebar; }
+  .ws-page__main { view-transition-name: ws-page; }
+  .ws-rail__app[aria-current="page"] { view-transition-name: ws-rail-current; }
+  .ws-sidebar__link[aria-current="page"] { view-transition-name: ws-sidebar-current; }
+
+  ::view-transition-group(root) { animation-duration: var(--ws-motion-duration-fast); }
+
+  /* The page's content: no stretching between old and new heights, just a quick hand-over. */
+  ::view-transition-group(ws-page) { animation: none; }
+  ::view-transition-old(ws-page) {
+    animation: ws-fade-out var(--ws-motion-duration-fast) var(--ws-motion-ease-in) both;
+  }
+  ::view-transition-new(ws-page) {
+    animation: ws-rise-in var(--ws-motion-duration-base) var(--ws-motion-ease-out) both;
+  }
+
+  /* The current markers travel with the spring. */
+  ::view-transition-group(ws-rail-current),
+  ::view-transition-group(ws-sidebar-current) {
+    animation-duration: var(--ws-motion-duration-base);
+    animation-timing-function: var(--ws-motion-ease-spring);
+  }
+}

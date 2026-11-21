@@ -6,7 +6,7 @@
 // pages read the woodside_rail cookie to render the user's order on first paint; on the client the
 // stored order is applied on attach.
 
-import { attachOnce, emit, store } from '../foundation/core.js';
+import { attachOnce, emit, store, prefersReducedMotion } from '../foundation/core.js';
 
 const DEFAULTS = { storageKey: 'woodside.rail' };
 const ID = /^[A-Za-z0-9_-]+$/;
@@ -52,12 +52,25 @@ function createRail(el, opts) {
     emit(el, 'rail-change', { pinned: getPinned(), reset: true });
   }
 
+  /**
+   * Make an app current. Where the browser has view transitions, the indicator glides from the old
+   * app to the new one (the shell names the current app ws-rail-current). Returns a promise that
+   * resolves once the DOM has changed.
+   */
   function setActive(id) {
-    for (const li of items()) {
-      const control = li.querySelector('.ws-rail__app');
-      if (li.dataset.wsApp === id) control.setAttribute('aria-current', 'page');
-      else control.removeAttribute('aria-current');
+    const apply = () => {
+      for (const li of items()) {
+        const control = li.querySelector('.ws-rail__app');
+        if (li.dataset.wsApp === id) control.setAttribute('aria-current', 'page');
+        else control.removeAttribute('aria-current');
+      }
+    };
+    const current = list.querySelector('.ws-rail__app[aria-current]')?.closest('[data-ws-app]')?.dataset.wsApp;
+    if (current && current !== id && document.startViewTransition && !prefersReducedMotion()) {
+      return document.startViewTransition(apply).updateCallbackDone;
     }
+    apply();
+    return Promise.resolve();
   }
 
   /** Show a count on an app; 0 or null removes it. The number is also spoken (", 3 new"). */

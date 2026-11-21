@@ -3,7 +3,7 @@
 // blocked while the send button is disabled: it is disabled while the field is empty and while the
 // form is busy (aria-busy="true", set by the app while a reply is pending).
 
-import { attachOnce, emit } from '../foundation/core.js';
+import { attachOnce, emit, prefersReducedMotion, tokenNumber } from '../foundation/core.js';
 
 export function attachComposer(form, options = {}) {
   return attachOnce(form, 'composer', () => createComposer(form, options));
@@ -22,11 +22,37 @@ function createComposer(form, { maxHeight } = {}) {
     if (send) send.disabled = isBusy() || isEmpty();
   }
 
+  // The field takes its new height at once (so the caret line is always in view); the form's own
+  // height then glides from the old value to the new one, clipped at the top. Pinned to the bottom
+  // of the page, that reads as the composer's top edge rising and settling smoothly.
+  let lastHeight = form.getBoundingClientRect().height;
+  let animation = null;
+  function glide() {
+    const running = animation?.playState === 'running';
+    const from = running ? form.getBoundingClientRect().height : lastHeight;
+    animation?.cancel();
+    const to = form.getBoundingClientRect().height;
+    lastHeight = to;
+    if (Math.abs(from - to) < 1 || prefersReducedMotion()) return;
+    form.style.overflow = 'clip';
+    const easing = getComputedStyle(form).getPropertyValue('--ws-motion-ease-out').trim() || 'ease-out';
+    animation = form.animate([{ height: `${from}px` }, { height: `${to}px` }], {
+      duration: tokenNumber('motion-duration-fast') || 160,
+      easing,
+    });
+    const done = () => {
+      if (animation?.playState !== 'running') form.style.overflow = '';
+    };
+    animation.finished.then(done, done);
+  }
+
   function resize() {
-    if (nativeSizing) return;
-    const max = maxHeight ?? (parseFloat(getComputedStyle(input).maxHeight) || 160);
-    input.style.height = 'auto';
-    input.style.height = `${Math.min(input.scrollHeight, max)}px`;
+    if (!nativeSizing) {
+      const max = maxHeight ?? (parseFloat(getComputedStyle(input).maxHeight) || 160);
+      input.style.height = 'auto';
+      input.style.height = `${Math.min(input.scrollHeight, max)}px`;
+    }
+    glide();
   }
 
   function clear() {

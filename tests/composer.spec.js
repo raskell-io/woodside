@@ -74,3 +74,30 @@ test('composer.disabled-blocks-send: nothing is sent while the send button is di
   await send(page).click();
   expect(await sent(page)).toEqual(['hello']);
 });
+
+test('composer.grows-smoothly: the composer’s height glides to a new line instead of jumping', async ({ page }) => {
+  await page.goto(URL);
+  await ready(page, 'composer');
+  const form = page.locator('#composer');
+  const before = (await form.boundingBox()).height;
+  await field(page).click();
+  await page.keyboard.type('one');
+  const heights = await page.evaluate(() => new Promise((resolve) => {
+    const form = document.getElementById('composer');
+    const field = form.querySelector('textarea');
+    const seen = [];
+    field.value += '\ntwo\nthree';
+    field.dispatchEvent(new Event('input', { bubbles: true }));
+    const start = performance.now();
+    const tick = () => {
+      seen.push(form.getBoundingClientRect().height);
+      if (performance.now() - start < 400) requestAnimationFrame(tick);
+      else resolve(seen);
+    };
+    requestAnimationFrame(tick);
+  }));
+  const after = heights.at(-1);
+  expect(after).toBeGreaterThan(before + 20);
+  expect(heights.some((h) => h > before + 1 && h < after - 1)).toBe(true); // passed through in-between heights
+  for (let i = 1; i < heights.length; i++) expect(heights[i]).toBeGreaterThanOrEqual(heights[i - 1] - 0.5); // never backs up
+});

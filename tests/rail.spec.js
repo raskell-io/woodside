@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { APP, ready } from './helpers.js';
+import { APP, ready, token } from './helpers.js';
 
 const visibleApps = (page) =>
   page.locator('.ws-rail__apps > [data-ws-app]:not([hidden])').evaluateAll((els) => els.map((e) => e.dataset.wsApp));
@@ -34,25 +34,26 @@ test('rail.tooltip-delay: a tooltip appears beside the icon after a short delay,
     return { opacity: parseFloat(s.opacity), visibility: s.visibility, content: s.content };
   });
   expect((await tip()).content).toBe('"Projects"');
+  // The delay is the one the browser applies on hover: read it, rather than racing a timer.
+  const delays = () => app.evaluate((el) => getComputedStyle(el, '::after').transitionDelay.split(', ').map((d) => parseFloat(d) * (d.endsWith('ms') ? 1 : 1000)));
+  expect((await delays())[0]).toBe(0); // at rest: hiding starts at once
   await app.hover();
-  await page.waitForTimeout(40);
-  expect((await tip()).opacity).toBeLessThan(0.5);
-  await page.waitForTimeout(400);
-  expect(await tip()).toMatchObject({ opacity: 1, visibility: 'visible' });
+  const tipDelay = await token(page, 'motion-duration-tooltip-delay');
+  expect(tipDelay).toBeGreaterThanOrEqual(80);
+  expect(await delays()).toEqual(Array((await delays()).length).fill(tipDelay)); // showing waits
+  await expect.poll(tip).toMatchObject({ opacity: 1, visibility: 'visible' });
 
   // Beside the icon: the tip's left edge is right of the rail.
   const left = await app.evaluate((el) => el.getBoundingClientRect().right + parseFloat(getComputedStyle(el, '::after').left) - el.getBoundingClientRect().width);
   expect(left).toBeGreaterThan(0);
 
   await page.mouse.move(600, 400);
-  await page.waitForTimeout(250);
-  expect((await tip()).opacity).toBe(0);
+  await expect.poll(async () => (await tip()).opacity).toBe(0);
 
   await page.locator('[data-ws-app="chat"] .ws-rail__app').focus();
   await page.keyboard.press('ArrowDown');
   await expect(app).toBeFocused();
-  await page.waitForTimeout(400);
-  expect((await tip()).opacity).toBe(1);
+  await expect.poll(async () => (await tip()).opacity).toBe(1);
 });
 
 test('rail.pinned-persist: pinned apps and their order persist across reloads, in storage and a cookie', async ({ page, context }) => {
