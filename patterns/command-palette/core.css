@@ -1,0 +1,137 @@
+/* Woodside command palette: a centred <dialog> with a search field and a results listbox.
+   It pops in with the spring and leaves quickly with ease-in. */
+
+@layer woodside.patterns {
+  .ws-palette {
+    width: min(var(--ws-size-palette), calc(100vw - 32px));
+    max-width: none;
+    max-height: min(480px, 76vh);
+    margin: 12vh auto auto;
+    padding: 0;
+    border: 0;
+    border-radius: var(--ws-radius-lg);
+    background: var(--ws-color-surface-overlay);
+    color: var(--ws-color-ink);
+    box-shadow: var(--ws-shadow-panel);
+    overflow: hidden;
+  }
+  .ws-palette[open] {
+    display: flex;
+    flex-direction: column;
+    animation: ws-pop-in var(--ws-motion-duration-base) var(--ws-motion-ease-spring) both;
+  }
+  .ws-palette[data-closing] {
+    animation: ws-pop-out var(--ws-motion-duration-fast) var(--ws-motion-ease-in) both;
+  }
+  .ws-palette::backdrop {
+    background: var(--ws-color-scrim);
+    animation: ws-fade-in var(--ws-motion-duration-base) var(--ws-motion-ease-out) both;
+  }
+  .ws-palette[data-closing]::backdrop {
+    animation: ws-fade-out var(--ws-motion-duration-fast) var(--ws-motion-ease-in) both;
+  }
+
+  .ws-palette__search {
+    display: flex;
+    align-items: center;
+    gap: var(--ws-space-4);
+    flex: none;
+    height: 52px;
+    padding: 0 var(--ws-space-4) 0 var(--ws-space-5);
+    box-shadow: inset 0 -1px 0 var(--ws-color-line);
+    color: var(--ws-color-ink-muted);
+  }
+
+  .ws-palette__input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--ws-color-ink);
+    font: inherit;
+    font-size: var(--ws-font-size-md);
+    outline: none;
+  }
+  .ws-palette__input::placeholder { color: var(--ws-color-ink-faint); }
+  .ws-palette__input::-webkit-search-cancel-button { display: none; }
+
+  .ws-palette__list {
+    flex: 1 1 auto;
+    min-height: 0;
+    margin: 0;
+    padding: var(--ws-space-2) var(--ws-space-2) var(--ws-space-3);
+    list-style: none;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scroll-padding: var(--ws-space-2);
+    scrollbar-width: thin;
+    scrollbar-color: var(--ws-color-line-strong) transparent;
+  }
+  .ws-palette__list:empty { display: none; }
+
+  .ws-palette__group {
+    padding: var(--ws-space-3) var(--ws-space-4) var(--ws-space-2);
+    color: var(--ws-color-ink-muted);
+    font-size: var(--ws-font-size-sm);
+    font-weight: var(--ws-font-weight-medium);
+    user-select: none;
+  }
+
+  .ws-palette__option {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--ws-space-4);
+    min-height: 38px;
+    padding: 0 var(--ws-space-4);
+    border-radius: var(--ws-radius-md);
+    color: var(--ws-color-ink);
+    cursor: pointer;
+    user-select: none;
+    transition: background-color var(--ws-motion-duration-fast) var(--ws-motion-ease-out);
+  }
+  .ws-palette__option > .ws-icon { color: var(--ws-color-ink-muted); }
+  .ws-palette__option a { color: inherit; text-decoration: none; }
+  .ws-palette__option[aria-selected="true"] { background: var(--ws-color-hover); }
+  .ws-palette__option[aria-selected="true"] > .ws-icon { color: var(--ws-color-ink); }
+
+  /* The selected entry's small accent bar. */
+  .ws-palette__option::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--ws-color-accent);
+    transform: scaleY(0);
+    transition: transform var(--ws-motion-duration-fast) var(--ws-motion-ease-spring);
+  }
+  .ws-palette__option[aria-selected="true"]::before { transform: scaleY(1); }
+
+  .ws-palette__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ws-palette__hint {
+    flex: none;
+    color: var(--ws-color-ink-muted);
+    font-size: var(--ws-font-size-sm);
+  }
+
+  .ws-palette__empty {
+    margin: 0;
+    padding: var(--ws-space-6) var(--ws-space-5);
+    color: var(--ws-color-ink-muted);
+    text-align: center;
+  }
+  .ws-palette__empty[hidden] { display: none; }
+
+  .ws-palette[aria-busy="true"] .ws-palette__search { cursor: progress; }
+}

@@ -1,0 +1,76 @@
+{% extends "docs.html" %}
+
+{% block doc_content %}
+{%- set data = load_data(path="data/tokens.json") %}
+<header class="site-doc__head">
+  <p class="site-eyebrow">Reference</p>
+  <h1>{{ page.title }}</h1>
+  <p class="site-lead">{{ page.description }}</p>
+</header>
+<div class="site-prose">{{ page.content | safe }}</div>
+
+{%- for g in data.groups %}
+{%- set rows = g.tokens %}
+<h2 class="site-h2" id="{{ g.id }}">{{ g.title }}</h2>
+<div class="site-table-wrap">
+<table class="site-table site-tokens">
+  <thead><tr>
+    <th scope="col">{% if g.id == "color" %}<span class="ws-sr-only">Swatch</span>{% else %}<span class="ws-sr-only">Preview</span>{% endif %}</th>
+    <th scope="col">Token</th>
+    <th scope="col">Light</th>
+    <th scope="col">Dark</th>
+  </tr></thead>
+  <tbody>
+  {%- for t in rows %}
+    <tr>
+      <td class="site-tokens__preview">
+        {%- if t.type == "color" %}
+          <span class="site-swatch" title="light / dark"><i style="background: {{ t.light }}"></i><i style="background: {{ t.dark | default(value=t.light) }}"></i></span>
+        {%- elif t.type == "cubicBezier" %}
+          <span class="site-ease" style="--ease: {{ t.light }}"><i></i></span>
+        {%- elif t.type == "duration" %}
+          <span class="site-duration" style="--d: {{ t.light }}"><i></i></span>
+        {%- elif t.group == "radius" %}
+          <span class="site-radius" style="border-radius: {{ t.light }}"></span>
+        {%- elif t.type == "dimension" and t.group != "font" %}
+          <span class="site-bar" style="--w: min({{ t.light }}, 100%)"></span>
+        {%- elif t.type == "shadow" %}
+          <span class="site-shadow" style="box-shadow: var({{ t.var }})"></span>
+        {%- elif t.group == "font" %}
+          <span class="site-font" style="{% if t.type == 'fontFamily' %}font-family: {{ t.light }}{% elif t.type == 'fontWeight' %}font-weight: {{ t.light }}{% elif t.type == 'dimension' %}font-size: {{ t.light }}{% endif %}">Aa</span>
+        {%- endif %}
+      </td>
+      <td>
+        <code class="site-tokens__var">{{ t.var }}</code>
+        {%- if t.description %}<span class="site-tokens__desc">{{ t.description }}</span>{% endif %}
+      </td>
+      <td><code class="site-tokens__value">{{ t.light }}</code></td>
+      <td>{% if t.dark %}<code class="site-tokens__value">{{ t.dark }}</code>{% else %}<span class="site-muted">same</span>{% endif %}</td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+{%- endfor %}
+
+<h2 class="site-h2" id="contrast">Contrast</h2>
+<p class="site-muted">Checked on every build, in both modes. Translucent colours are composited over their background first. The build fails when a pair drops below its minimum.</p>
+<div class="site-table-wrap">
+<table class="site-table site-contrast">
+  <thead><tr><th scope="col">Mode</th><th scope="col">Pair</th><th scope="col">Ratio</th><th scope="col">Needs</th><th scope="col">Used for</th></tr></thead>
+  <tbody>
+  {%- for r in data.contrast %}
+    <tr>
+      <td>{{ r.mode }}</td>
+      <td><code>{{ r.fg | replace(from="color.", to="") }}</code> on <code>{{ r.bg | replace(from="color.", to="") }}</code></td>
+      <td class="site-num {% if r.pass %}is-pass{% else %}is-fail{% endif %}">{{ r.ratio | round(precision=2) }}:1</td>
+      <td class="site-num">{{ r.min }}:1</td>
+      <td>{{ r.why }}</td>
+    </tr>
+  {%- endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock doc_content %}
+
+{% block pager %}{% endblock pager %}

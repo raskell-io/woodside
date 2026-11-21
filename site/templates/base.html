@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {%- set page_title = "" %}{% set page_desc = config.description %}
+  {%- if page is defined %}{% set page_title = page.title %}{% if page.description %}{% set page_desc = page.description %}{% endif %}
+  {%- elif section is defined %}{% if section.path != "/" %}{% set page_title = section.title %}{% endif %}{% if section.description %}{% set page_desc = section.description %}{% endif %}{% endif %}
+  <title>{% block title %}{% if page_title %}{{ page_title }} · {% endif %}{{ config.title }}{% endblock title %}</title>
+  <meta name="description" content="{% block description %}{{ page_desc }}{% endblock description %}">
+  <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1d1c19" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="{{ get_url(path='favicon.svg') }}" type="image/svg+xml">
+  <script>
+    /* Pre-paint: the site's own sidebar key (the demos use the library default), the shared theme. */
+    (function (r) {
+      try {
+        var s = localStorage.getItem('woodside-site.sidebar');
+        if (s === 'collapsed' || s === 'expanded') r.setAttribute('data-sidebar', s);
+        var t = localStorage.getItem('woodside.theme');
+        if (t === 'light' || t === 'dark') r.setAttribute('data-theme', t);
+      } catch (e) {}
+    })(document.documentElement);
+  </script>
+  <link rel="stylesheet" href="/packages/core/dist/woodside.css">
+  <link rel="stylesheet" href="{{ get_url(path='site.css', cachebust=true) }}">
+  <script type="module" src="{{ get_url(path='site.js', cachebust=true) }}"></script>
+</head>
+<body class="{% block body_class %}{% endblock body_class %}">
+{% block body %}{% endblock body %}
+</body>
+</html>

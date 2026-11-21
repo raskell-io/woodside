@@ -1,0 +1,7 @@
+{#- Previous / next links. Pass prev and next as pages or sections (or leave unset). -#}
+{%- if prev or next %}
+<nav class="site-pager" aria-label="More pages">
+  {%- if prev %}<a class="site-pager__link" href="{{ prev.permalink }}" rel="prev"><span class="site-pager__dir">Previous</span><span>{{ prev.title }}</span></a>{% else %}<span></span>{% endif %}
+  {%- if next %}<a class="site-pager__link site-pager__link--next" href="{{ next.permalink }}" rel="next"><span class="site-pager__dir">Next</span><span>{{ next.title }}</span></a>{% endif %}
+</nav>
+{%- endif %}

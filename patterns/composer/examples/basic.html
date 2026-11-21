@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Woodside · Composer</title>
+  <script src="/packages/core/dist/woodside-head.js"></script>
+  <link rel="stylesheet" href="/packages/core/dist/woodside.css">
+  <style>
+    main { max-width: 680px; margin: 10vh auto; padding: 0 16px; }
+    h1 { font-size: var(--ws-font-size-lg); font-weight: var(--ws-font-weight-medium); }
+    #log { display: flex; flex-direction: column; gap: 8px; margin: 24px 0; padding: 0; list-style: none; }
+    #log li { white-space: pre-wrap; padding: 8px 12px; border-radius: var(--ws-radius-lg); background: var(--ws-color-surface-2); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Composer</h1>
+    <p><kbd class="ws-kbd">Enter</kbd> sends, <kbd class="ws-kbd">Shift</kbd> <kbd class="ws-kbd">Enter</kbd> adds a line. While a
+      reply is pending the form is busy and sending is blocked.</p>
+    <ul id="log" aria-live="polite"></ul>
+    <form class="ws-composer" id="composer" data-ws-composer>
+      <textarea class="ws-composer__input" name="message" rows="1" placeholder="Message…" aria-label="Message"></textarea>
+      <div class="ws-composer__actions">
+        <button class="ws-composer__send" type="submit" aria-label="Send" disabled>
+          <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#arrow-up"/></svg>
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <script type="module">
+    import { attachComposer } from '/packages/core/dist/woodside.js';
+
+    const form = document.getElementById('composer');
+    const log = document.getElementById('log');
+    window.sent = [];
+    window.composer = attachComposer(form);
+    form.addEventListener('woodside:composer-send', (event) => {
+      window.sent.push(event.detail.text);
+      const li = document.createElement('li');
+      li.className = 'ws-rise-in';
+      li.textContent = event.detail.text;
+      log.append(li);
+      // Pretend a reply is on its way. ?busy=0 turns this off (the tests use it).
+      if (new URLSearchParams(location.search).get('busy') !== '0') {
+        window.composer.setBusy(true);
+        setTimeout(() => window.composer.setBusy(false), 1200);
+      }
+    });
+  </script>
+</body>
+</html>

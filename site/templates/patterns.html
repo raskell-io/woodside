@@ -1,0 +1,28 @@
+{% extends "docs.html" %}
+
+{% block doc_content %}
+{%- set inv = load_data(path="data/invariants.json") %}
+<header class="site-doc__head">
+  <p class="site-eyebrow">Patterns</p>
+  <h1>{{ section.title }}</h1>
+  <p class="site-lead">{{ section.description }}</p>
+</header>
+<div class="site-prose">{{ section.content | safe }}</div>
+
+<ul class="site-cards">
+  {%- for p in section.pages %}
+  {%- set n = inv.patterns[p.slug] | default(value=[]) | length %}
+  <li class="site-card ws-rise-in" style="--ws-stagger: {{ loop.index0 * 30 }}ms">
+    <a class="site-card__link" href="{{ p.permalink }}">
+      {% set focus = p.slug %}{% include "partials/schematic.html" %}
+      <span class="site-card__title">{{ p.title }} <span class="site-pill site-pill--{{ p.extra.status }}">{{ p.extra.status }}</span></span>
+      <span class="site-card__text">{{ p.description }}</span>
+      <span class="site-card__meta">{% if n > 0 %}{{ n }} invariant{{ n | pluralize }} tested{% else %}CSS only{% endif %}</span>
+    </a>
+  </li>
+  {%- endfor %}
+</ul>
+
+<h2 class="site-h2" id="later">Coming next</h2>
+<p class="site-muted">The rest of the first set, in milestone 3: menu, app launcher, toast, theme switch and shortcuts. After that, patterns for agent-first applications: a conversation with streaming text and tool calls, an approval card for changes an agent proposes, and comments on a selected passage.</p>
+{% endblock doc_content %}

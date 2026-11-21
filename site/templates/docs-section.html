@@ -1,0 +1,10 @@
+{% extends "docs.html" %}
+{% block doc_content %}
+<header class="site-doc__head">
+  <p class="site-eyebrow">Guide</p>
+  <h1>{{ section.title }}</h1>
+  {% if section.description %}<p class="site-lead">{{ section.description }}</p>{% endif %}
+</header>
+<div class="site-prose">{{ section.content | safe }}</div>
+{% endblock doc_content %}
+{% block pager %}{% set next = section.pages | first %}{% include "partials/pager.html" %}{% endblock pager %}

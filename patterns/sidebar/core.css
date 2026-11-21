@@ -1,0 +1,158 @@
+/* Woodside sidebar. On desktop it collapses by animating its column to zero width (in shell/core.css)
+   while its contents keep their full width and slide out slightly, so nothing inside reflows.
+   Below 768 px it leaves the grid and becomes an overlay beside the rail. */
+
+@layer woodside.patterns {
+  .ws-sidebar {
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    background: var(--ws-color-surface-2);
+    box-shadow: inset -1px 0 0 var(--ws-color-line);
+    visibility: visible;
+    transition: visibility 0s linear 0s;
+  }
+
+  .ws-sidebar__inner {
+    display: flex;
+    flex-direction: column;
+    width: var(--ws-size-sidebar);
+    height: 100%;
+    transition:
+      transform var(--ws-motion-duration-slow) var(--ws-motion-ease-out),
+      opacity var(--ws-motion-duration-slow) var(--ws-motion-ease-out);
+  }
+
+  @media (min-width: 768px) {
+    /* Hidden from focus and assistive tech once the collapse has finished. */
+    :root[data-sidebar="collapsed"] .ws-sidebar {
+      visibility: hidden;
+      transition: visibility 0s linear var(--ws-motion-duration-slow);
+    }
+    :root[data-sidebar="collapsed"] .ws-sidebar__inner {
+      transform: translateX(-16px);
+      opacity: 0;
+    }
+  }
+
+  .ws-sidebar__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ws-space-2);
+    padding: var(--ws-space-4) var(--ws-space-3) var(--ws-space-2);
+  }
+
+  .ws-sidebar__new { width: 100%; justify-content: flex-start; padding: 0 var(--ws-space-3); }
+
+  .ws-sidebar__body {
+    flex: 1;
+    min-height: 0;
+    padding: var(--ws-space-2) var(--ws-space-3) var(--ws-space-4);
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ws-color-line-strong) transparent;
+  }
+
+  .ws-sidebar__section + .ws-sidebar__section { margin-top: var(--ws-space-4); }
+
+  .ws-sidebar__heading {
+    margin: 0;
+    padding: var(--ws-space-2) var(--ws-space-3);
+    color: var(--ws-color-ink-muted);
+    font-size: var(--ws-font-size-sm);
+    font-weight: var(--ws-font-weight-medium);
+  }
+
+  .ws-sidebar__list {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .ws-sidebar__link {
+    display: flex;
+    align-items: center;
+    gap: var(--ws-space-3);
+    height: var(--ws-size-control);
+    padding: 0 var(--ws-space-3);
+    border-radius: var(--ws-radius-md);
+    color: var(--ws-color-ink);
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--ws-motion-duration-fast) var(--ws-motion-ease-out),
+      color var(--ws-motion-duration-fast) var(--ws-motion-ease-out);
+  }
+  .ws-sidebar__link > .ws-icon { color: var(--ws-color-ink-muted); }
+  .ws-sidebar__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .ws-sidebar__link:hover { background: var(--ws-color-hover); }
+  .ws-sidebar__link:focus-visible { outline-offset: -2px; }
+  .ws-sidebar__link[aria-current="page"],
+  .ws-sidebar__link[aria-current="true"] {
+    background: var(--ws-color-accent-soft);
+    font-weight: var(--ws-font-weight-medium);
+  }
+  .ws-sidebar__link[aria-current="page"] > .ws-icon { color: var(--ws-color-ink); }
+
+  .ws-sidebar__foot {
+    padding: var(--ws-space-3);
+    box-shadow: inset 0 1px 0 var(--ws-color-line);
+  }
+
+  .ws-sidebar-scrim { display: none; }
+
+  @media (max-width: 767.98px) {
+    .ws-sidebar {
+      position: fixed;
+      z-index: 20;
+      top: var(--ws-size-titlebar);
+      bottom: 0;
+      left: var(--ws-size-rail);
+      width: min(var(--ws-size-sidebar), calc(100vw - var(--ws-size-rail) - 24px));
+      background: var(--ws-color-surface-overlay);
+      box-shadow: var(--ws-shadow-raised), inset -1px 0 0 var(--ws-color-line);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateX(-12px);
+      transition:
+        transform var(--ws-motion-duration-base) var(--ws-motion-ease-in),
+        opacity var(--ws-motion-duration-base) var(--ws-motion-ease-in),
+        visibility 0s linear var(--ws-motion-duration-base);
+    }
+    .ws-sidebar__inner { width: 100%; }
+
+    :root[data-sidebar-overlay="open"] .ws-sidebar {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+      transition:
+        transform var(--ws-motion-duration-base) var(--ws-motion-ease-out),
+        opacity var(--ws-motion-duration-base) var(--ws-motion-ease-out),
+        visibility 0s linear 0s;
+    }
+
+    .ws-sidebar-scrim {
+      display: block;
+      position: fixed;
+      z-index: 19;
+      inset: var(--ws-size-titlebar) 0 0 var(--ws-size-rail);
+      background: var(--ws-color-scrim);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity var(--ws-motion-duration-base) var(--ws-motion-ease-out);
+    }
+    :root[data-sidebar-overlay="open"] .ws-sidebar-scrim { opacity: 1; pointer-events: auto; }
+  }
+}

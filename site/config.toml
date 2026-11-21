@@ -1,0 +1,22 @@
+# Woodside documentation and live gallery. Build with `npm run site:build` (or `npm run site` to serve);
+# those prepare site/static and site/data from the library first.
+base_url = "https://woodside.raskell.io"
+title = "Woodside"
+description = "Agent-first UI patterns for application shells: a quiet title bar, an app rail, a collapsible sidebar, a command palette and a composer, with the reasoning behind each one."
+default_language = "en"
+compile_sass = false
+build_search_index = false
+generate_feeds = false
+
+[markdown]
+smart_punctuation = true
+insert_anchor_links = "heading"
+
+[markdown.highlighting]
+# Class-based output; site.css maps the classes to Woodside tokens, so code follows light and dark.
+style = "class"
+theme = "github-light"
+
+[extra]
+version = "0.1.0"
+status = "Milestone 1 · pre-release"

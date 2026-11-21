@@ -1,0 +1,77 @@
+/* Woodside composer: a chat-style text area that grows with its text up to a maximum, then scrolls.
+   Growth uses field-sizing where the browser has it; core.js sizes the field elsewhere. */
+
+@layer woodside.patterns {
+  .ws-composer {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--ws-space-3);
+    margin: 0;
+    padding: var(--ws-space-3) var(--ws-space-3) var(--ws-space-3) var(--ws-space-5);
+    border-radius: var(--ws-radius-xl);
+    background: var(--ws-color-surface-2);
+    box-shadow: 0 0 0 1px var(--ws-color-line);
+    cursor: text;
+    transition: box-shadow var(--ws-motion-duration-fast) var(--ws-motion-ease-out);
+  }
+  .ws-composer:focus-within {
+    box-shadow:
+      0 0 0 1px color-mix(in oklab, var(--ws-color-accent-text) 55%, transparent),
+      0 6px 20px -10px var(--ws-color-shadow);
+  }
+
+  .ws-composer__input {
+    flex: 1;
+    min-width: 0;
+    min-height: calc(1.5em + 8px);
+    max-height: var(--ws-size-composer-max);
+    margin: 0;
+    padding: 4px 0;
+    border: 0;
+    background: transparent;
+    color: var(--ws-color-ink);
+    font: inherit;
+    font-size: var(--ws-font-size-md);
+    line-height: 1.5;
+    resize: none;
+    outline: none;
+    overflow-y: auto;
+    field-sizing: content;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ws-color-line-strong) transparent;
+  }
+  .ws-composer__input::placeholder { color: var(--ws-color-ink-faint); }
+
+  .ws-composer__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--ws-space-2);
+    flex: none;
+    cursor: default;
+  }
+
+  .ws-composer__send {
+    display: grid;
+    place-items: center;
+    width: var(--ws-size-control);
+    height: var(--ws-size-control);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ws-radius-md);
+    background: var(--ws-color-accent);
+    color: var(--ws-color-accent-ink);
+    cursor: pointer;
+    transition:
+      background-color var(--ws-motion-duration-fast) var(--ws-motion-ease-out),
+      color var(--ws-motion-duration-fast) var(--ws-motion-ease-out),
+      transform var(--ws-motion-duration-fast) var(--ws-motion-ease-spring);
+  }
+  .ws-composer__send:active:not(:disabled) { transform: scale(0.97); }
+  .ws-composer__send:disabled {
+    background: var(--ws-color-hover);
+    color: var(--ws-color-ink-faint);
+    cursor: default;
+  }
+  .ws-composer[aria-busy="true"] { opacity: 1; }
+  .ws-composer[aria-busy="true"] .ws-composer__send { cursor: progress; }
+}

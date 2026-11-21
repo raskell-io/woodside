@@ -1,0 +1,20 @@
+{
+  "name": "woodside",
+  "private": true,
+  "description": "Agent-first UI patterns for application shells, with the reasoning behind them as metadata.",
+  "license": "MIT",
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "node packages/core/build.mjs",
+    "serve": "npm run build && node scripts/serve.mjs",
+    "test": "npm run build && playwright test",
+    "site": "node scripts/site.mjs serve",
+    "site:build": "node scripts/site.mjs build"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1"
+  }
+}

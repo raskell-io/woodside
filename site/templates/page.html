@@ -1,0 +1,10 @@
+{% extends "docs.html" %}
+{% block doc_content %}
+<header class="site-doc__head">
+  <p class="site-eyebrow">{% if page.slug == "tokens" %}Reference{% else %}Guide{% endif %}</p>
+  <h1>{{ page.title }}</h1>
+  {% if page.description %}<p class="site-lead">{{ page.description }}</p>{% endif %}
+</header>
+<div class="site-prose">{{ page.content | safe }}</div>
+{% endblock doc_content %}
+{% block pager %}{% set prev = page.lower %}{% if not prev %}{% set prev = get_section(path="docs/_index.md") %}{% endif %}{% set next = page.higher %}{% include "partials/pager.html" %}{% endblock pager %}

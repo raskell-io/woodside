@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Woodside · Command palette (server-rendered results)</title>
+  <script src="/packages/core/dist/woodside-head.js"></script>
+  <link rel="stylesheet" href="/packages/core/dist/woodside.css">
+  <style>
+    main { max-width: 560px; margin: 15vh auto; padding: 0 16px; }
+    h1 { font-size: var(--ws-font-size-lg); font-weight: var(--ws-font-weight-medium); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Server-rendered results</h1>
+    <p>In server mode the palette only announces the query (<code>woodside:palette-query</code>); the server
+      replaces the listbox's options, the way a LiveView patch or an htmx swap would. Selection and keyboard
+      handling stay in the palette. Here a timer stands in for the server.</p>
+    <button class="ws-button ws-button--outline" type="button" data-ws-palette-open>Open palette</button>
+  </main>
+
+  <dialog class="ws-palette" id="palette" aria-label="Search the archive" data-ws-palette data-ws-palette-source="server">
+    <div class="ws-palette__search">
+      <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#search"/></svg>
+      <input class="ws-palette__input" type="text" placeholder="Search the archive…" aria-label="Search">
+      <kbd class="ws-kbd">esc</kbd>
+    </div>
+    <ul class="ws-palette__list" aria-label="Results">
+      <li class="ws-palette__group" role="presentation">Recent</li>
+      <li class="ws-palette__option" role="option" data-value="ridge"><a href="#ridge"><span class="ws-palette__label">Planning the trail map for the ridge walk</span></a></li>
+      <li class="ws-palette__option" role="option" data-value="fog"><a href="#fog"><span class="ws-palette__label">Why redwoods need the summer fog</span></a></li>
+    </ul>
+    <p class="ws-palette__empty" hidden>Nothing in the archive matches.</p>
+  </dialog>
+
+  <script type="module">
+    import { attachPalette } from '/packages/core/dist/woodside.js';
+
+    const dialog = document.getElementById('palette');
+    const list = dialog.querySelector('.ws-palette__list');
+    const archive = [
+      'Planning the trail map for the ridge walk', 'Why redwoods need the summer fog', 'Sizing a rainwater cistern',
+      'Coast live oak or valley oak for the yard', 'Sourdough starter schedule', 'Gear ratios for steep fire roads',
+      'Native plants that survive deer', 'Dark-sky spots within an hour', 'Defensible space checklist',
+    ];
+    const escape = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+
+    // Stand-in for the server: answers each query after a short delay with rendered HTML.
+    let pending;
+    dialog.addEventListener('woodside:palette-query', (event) => {
+      const q = event.detail.query.trim().toLowerCase();
+      clearTimeout(pending);
+      dialog.setAttribute('aria-busy', 'true');
+      pending = setTimeout(() => {
+        const hits = archive.filter((t) => t.toLowerCase().includes(q));
+        list.innerHTML = hits.length
+          ? `<li class="ws-palette__group" role="presentation">${q ? 'Matches' : 'Recent'}</li>` +
+            hits.map((t, i) => `<li class="ws-palette__option" role="option" data-value="r${i}"><a href="#r${i}"><span class="ws-palette__label">${escape(t)}</span></a></li>`).join('')
+          : '';
+        dialog.removeAttribute('aria-busy');
+      }, 120);
+    });
+
+    window.palette = attachPalette(dialog);
+  </script>
+</body>
+</html>

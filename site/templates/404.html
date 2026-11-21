@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Not found · {{ config.title }}{% endblock title %}
+{% block body_class %}landing{% endblock body_class %}
+{% block body %}
+{% include "partials/icons.html" %}
+<main class="site-404">
+  <svg class="site-404__mark" aria-hidden="true"><use href="#i-mark"/></svg>
+  <h1>This trail ends here</h1>
+  <p>The page you were looking for does not exist, or it moved.</p>
+  <p><a class="ws-button ws-button--primary" href="{{ get_url(path='/') }}">Back to the start</a>
+     <a class="ws-button ws-button--outline" href="{{ get_url(path='/docs/') }}">Read the guide</a></p>
+</main>
+{% endblock body %}

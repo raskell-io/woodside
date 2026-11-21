@@ -1,0 +1,22 @@
+{
+  "name": "@woodside/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Woodside core: design tokens as CSS custom properties, pattern styles and dependency-free behaviours.",
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./dist/woodside.js",
+    "./woodside.css": "./dist/woodside.css",
+    "./tokens.css": "./dist/tokens.css",
+    "./head.js": "./dist/woodside-head.js",
+    "./patterns/*": "./dist/patterns/*"
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "*.css",
+    "./dist/woodside-head.js"
+  ]
+}

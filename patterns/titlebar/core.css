@@ -1,0 +1,110 @@
+/* Woodside titlebar. A quiet bar across the top of the shell.
+   Leading area = rail + sidebar columns (via subgrid), so it moves with the sidebar for free.
+   Expanded:  [mark][wordmark ........ toggle] [title ...................... actions]
+   Collapsed: [toggle]                         [title ...................... actions]
+   The toggle is pinned to the lead's right edge, so as the lead shrinks to the rail's width it
+   slides over the rail and ends up centred there, while the mark and wordmark fade out beneath. */
+
+@layer woodside.patterns {
+  .ws-titlebar {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-items: center;
+    min-width: 0;
+    height: var(--ws-size-titlebar);
+    background: var(--ws-color-surface-3); /* the frame: one surface with the rail, no line between */
+    user-select: none;
+    position: relative;
+    z-index: 3;
+  }
+
+  .ws-titlebar__lead {
+    grid-column: 1 / 3;
+    position: relative;
+    height: 100%;
+    min-width: 0;
+  }
+
+  .ws-titlebar__brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 100%;
+    padding-left: calc((var(--ws-size-rail) - 24px) / 2);
+    padding-right: calc(var(--ws-size-control) + var(--ws-space-4));
+    width: 100%;
+    overflow: hidden; /* clips the wordmark as the lead narrows; the toggle and its tip stay outside */
+    color: var(--ws-color-ink);
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      opacity var(--ws-motion-duration-base) var(--ws-motion-ease-out),
+      visibility 0s linear 0s;
+  }
+  .ws-titlebar__brand:focus-visible { outline-offset: -4px; border-radius: var(--ws-radius-md); }
+
+  .ws-titlebar__mark { width: 24px; height: 24px; flex: none; }
+
+  .ws-titlebar__wordmark {
+    font-size: var(--ws-font-size-md);
+    font-weight: var(--ws-font-weight-semibold);
+    letter-spacing: -0.005em;
+    transition:
+      opacity var(--ws-motion-duration-slow) var(--ws-motion-ease-out),
+      transform var(--ws-motion-duration-slow) var(--ws-motion-ease-out);
+  }
+
+  .ws-titlebar__toggle {
+    position: absolute;
+    top: 50%;
+    right: calc((var(--ws-size-rail) - var(--ws-size-control)) / 2);
+    translate: 0 -50%;
+    z-index: 1;
+  }
+
+  /* Collapsed (desktop) or narrow: only the toggle remains in the lead, centred over the rail. */
+  @media (min-width: 768px) {
+    :root[data-sidebar="collapsed"] .ws-titlebar__brand {
+      opacity: 0;
+      visibility: hidden;
+      transition:
+        opacity var(--ws-motion-duration-fast) var(--ws-motion-ease-in),
+        visibility 0s linear var(--ws-motion-duration-fast);
+    }
+    :root[data-sidebar="collapsed"] .ws-titlebar__wordmark { opacity: 0; transform: translateX(-8px); }
+  }
+  @media (max-width: 767.98px) {
+    .ws-titlebar__brand { opacity: 0; visibility: hidden; }
+  }
+
+  .ws-titlebar__bar {
+    grid-column: 3;
+    display: flex;
+    align-items: center;
+    gap: var(--ws-space-3);
+    min-width: 0;
+    height: 100%;
+    padding: 0 var(--ws-space-3) 0 var(--ws-space-5);
+  }
+
+  .ws-titlebar__title {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: var(--ws-font-size-base);
+    font-weight: var(--ws-font-weight-medium);
+    line-height: var(--ws-font-line-height-tight);
+  }
+
+  .ws-titlebar__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--ws-space-1);
+    flex: none;
+  }
+}

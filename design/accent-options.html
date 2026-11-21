@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Woodside accent</title>
+<style>
+  :root { color-scheme: light dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 16px 64px;
+    font: 14px/1.45 -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    background: oklch(95% 0.004 85); color: oklch(22% 0.006 85);
+  }
+  @media (prefers-color-scheme: dark) { body { background: oklch(17% 0.004 85); color: oklch(92% 0.004 85); } }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 6px; }
+  .lede { max-width: 70ch; opacity: .75; margin: 0 0 32px; }
+  section.concept { margin-bottom: 56px; }
+  section.concept h2 { font-size: 18px; margin: 0 0 4px; font-weight: 600; }
+  section.concept .story { max-width: 72ch; opacity: .8; margin: 0 0 16px; }
+  .swatches { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
+  .sw { display: flex; align-items: center; gap: 8px; font-size: 12px; opacity: .9; }
+  .sw i { width: 28px; height: 28px; border-radius: 8px; display: block; box-shadow: inset 0 0 0 1px oklch(0% 0 0 / .12); }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr)); gap: 20px; }
+
+  /* ---------- Concept tokens ---------- */
+  /* Chosen: Live Oak, lighter (more white in every colour). */
+  .oak.light   { --accent: oklch(66% 0.13 148); --accent-ink: oklch(22% 0.04 148); --accent-text: oklch(52% 0.12 148); --accent-soft: oklch(66% 0.13 148 / .16); --sun: oklch(87% 0.12 85); }
+  .oak.dark    { --accent: oklch(82% 0.13 145); --accent-ink: oklch(20% 0.03 145); --accent-text: oklch(82% 0.13 145); --accent-soft: oklch(82% 0.13 145 / .14); --sun: oklch(88% 0.11 85); }
+  /* Before: the first Live Oak values, for comparison. */
+  .before.light { --accent: oklch(56% 0.15 148); --accent-ink: oklch(99% 0 0); --accent-text: oklch(56% 0.15 148); --accent-soft: oklch(56% 0.15 148 / .12); --sun: oklch(82% 0.15 82); }
+  .before.dark  { --accent: oklch(76% 0.17 145); --accent-ink: oklch(20% 0.03 145); --accent-text: oklch(76% 0.17 145); --accent-soft: oklch(76% 0.17 145 / .14); --sun: oklch(84% 0.14 82); }
+
+  /* Sun-warmed neutrals: a trace of warm hue in the greys. */
+  .light { --bg: oklch(99.5% 0.003 85); --bg-2: oklch(97% 0.005 85); --bg-3: oklch(94.5% 0.006 85); --ink: oklch(20% 0.008 85); --muted: oklch(20% 0.008 85 / .58); --line: oklch(20% 0.01 85 / .1); }
+  .dark  { --bg: oklch(22% 0.006 85);  --bg-2: oklch(25% 0.007 85); --bg-3: oklch(18.5% 0.006 85); --ink: oklch(94% 0.005 85); --muted: oklch(94% 0.005 85 / .58); --line: oklch(94% 0.01 85 / .1); }
+
+  /* ---------- Mini shell ---------- */
+  .shell { color: var(--ink); background: var(--bg); border-radius: 14px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 20px 50px oklch(0% 0 0 / .14); display: grid; grid-template-rows: 40px 1fr; height: 420px; position: relative; }
+  .tag { position: absolute; top: 11px; right: 12px; font-size: 11px; color: var(--muted); }
+  .tb { display: flex; align-items: center; border-bottom: 1px solid var(--line); background: var(--bg-3); }
+  .tb .lead { width: 220px; display: flex; align-items: center; gap: 8px; padding-left: 12px; border-right: 1px solid var(--line); height: 100%; }
+  .mark { width: 22px; height: 22px; border-radius: 7px; background: var(--accent); position: relative; }
+  .mark::after { content: ""; position: absolute; right: 4px; top: 4px; width: 6px; height: 6px; border-radius: 50%; background: var(--sun); }
+  .word { font-weight: 600; letter-spacing: -.01em; }
+  .tb .title { padding-left: 14px; font-weight: 500; }
+  .body { display: grid; grid-template-columns: 44px 176px 1fr; min-height: 0; }
+  .rail { background: var(--bg-3); display: flex; flex-direction: column; align-items: center; gap: 8px; padding-top: 10px; border-right: 1px solid var(--line); }
+  .ri { width: 30px; height: 30px; border-radius: 8px; background: var(--line); position: relative; }
+  .ri.on { background: var(--accent-soft); }
+  .ri.on::before { content: ""; position: absolute; left: -7px; top: 6px; bottom: 6px; width: 3px; border-radius: 3px; background: var(--accent); }
+  .badge { position: absolute; right: -4px; top: -4px; min-width: 14px; height: 14px; border-radius: 7px; background: var(--sun); color: oklch(22% 0.04 80); font-size: 9px; font-weight: 700; display: grid; place-items: center; padding: 0 3px; }
+  .side { background: var(--bg-2); border-right: 1px solid var(--line); padding: 10px 8px; display: flex; flex-direction: column; gap: 2px; }
+  .side .new { margin-bottom: 8px; }
+  .link { padding: 6px 8px; border-radius: 8px; color: var(--muted); font-size: 13px; }
+  .link.on { background: var(--accent-soft); color: var(--ink); font-weight: 500; }
+  .sec { font-size: 11px; color: var(--muted); padding: 10px 8px 4px; text-transform: uppercase; letter-spacing: .04em; }
+  .main { position: relative; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 30px; padding: 0 12px; border-radius: 8px; font-size: 13px; font-weight: 500; border: 0; }
+  .btn.primary { background: var(--accent); color: var(--accent-ink); }
+  .btn.ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line); }
+  .btn.focus { outline: 2px solid color-mix(in oklab, var(--accent) 75%, transparent); outline-offset: 2px; }
+  .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .pal { border-radius: 12px; background: var(--bg); box-shadow: 0 10px 30px oklch(0% 0 0 / .16), 0 0 0 1px var(--line); overflow: hidden; }
+  .pal input { all: unset; display: block; width: 100%; box-sizing: border-box; padding: 9px 12px; border-bottom: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+  .pi { position: relative; padding: 7px 12px 7px 18px; font-size: 13px; }
+  .pi.sel { background: color-mix(in oklab, var(--ink) 7%, transparent); }
+  .pi.sel::before { content: ""; position: absolute; left: 6px; top: 25%; bottom: 25%; width: 3px; border-radius: 3px; background: var(--accent); }
+  .pi kbd { float: right; font: 11px ui-monospace, Menlo, monospace; color: var(--muted); }
+  .toast { align-self: flex-end; display: flex; gap: 8px; align-items: center; font-size: 12.5px; padding: 8px 12px; border-radius: 10px; background: var(--bg-2); box-shadow: 0 6px 18px oklch(0% 0 0 / .12), 0 0 0 1px var(--line); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
+  .composer { margin-top: auto; display: flex; align-items: flex-end; gap: 8px; padding: 8px 8px 8px 14px; border-radius: 16px; background: var(--bg-2); box-shadow: 0 0 0 1px var(--line); font-size: 13px; color: var(--muted); }
+  .composer span { flex: 1; padding-bottom: 6px; }
+  .send { width: 30px; height: 30px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 700; }
+  .link-text { color: var(--accent-text); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  .progress { position: absolute; left: 0; top: 0; height: 2px; width: 58%; background: linear-gradient(90deg, var(--accent), var(--sun)); }
+  ::selection { background: oklch(82% 0.15 82 / .4); }
+  @media (max-width: 640px) {
+    .body { grid-template-columns: 44px 1fr; }
+    .side { display: none; }
+    .tb .lead { width: auto; padding-right: 12px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Woodside: accent</h1>
+  <p class="lede">The Woodside accent, drawn from Bay Area weather and its oaks: a leaf-green accent with a warm “sun” second colour used sparingly (badges, progress bar, selection), on greys with a trace of sunlit warmth. Shown in light and dark inside a small shell.</p>
+
+  <section class="concept">
+    <h2>Live Oak, lighter (chosen)</h2>
+    <p class="story">The coast live oak keeps its leaves all year: fresh, glossy green against a blue sky, with warm gold sun on the edges. These values carry more white than the first round, for a sunnier, airier feel. Because the green is now light, buttons on it use dark text, and links use a deeper leaf green so they stay readable.</p>
+    <div class="swatches">
+      <span class="sw"><i style="background:oklch(66% 0.13 148)"></i>leaf · light</span>
+      <span class="sw"><i style="background:oklch(52% 0.12 148)"></i>leaf text · light</span>
+      <span class="sw"><i style="background:oklch(82% 0.13 145)"></i>leaf · dark</span>
+      <span class="sw"><i style="background:oklch(87% 0.12 85)"></i>sun · light</span>
+      <span class="sw"><i style="background:oklch(88% 0.11 85)"></i>sun · dark</span>
+    </div>
+    <div class="pair">
+      <div class="shell oak light" data-demo></div>
+      <div class="shell oak dark" data-demo></div>
+    </div>
+  </section>
+
+  <section class="concept">
+    <h2>Before: Live Oak, first values</h2>
+    <p class="story">For comparison.</p>
+    <div class="pair">
+      <div class="shell before light" data-demo></div>
+      <div class="shell before dark" data-demo></div>
+    </div>
+  </section>
+</div>
+
+<template id="demo">
+  <div class="tb"><div class="lead"><span class="mark"></span><span class="word">woodside</span></div><div class="title">Overview</div></div>
+  <div class="body">
+    <div class="rail"><div class="ri on"></div><div class="ri"><span class="badge">3</span></div><div class="ri"></div><div class="ri"></div></div>
+    <div class="side">
+      <span class="btn primary new">New thread</span>
+      <div class="link on">Today</div><div class="link">Inbox</div><div class="link">Drafts</div>
+      <div class="sec">Recent</div><div class="link">Release notes</div><div class="link">Onboarding flow</div>
+    </div>
+    <div class="main">
+      <div class="progress"></div>
+      <div class="row"><span class="btn primary">Approve</span><span class="btn ghost focus">Comment</span><span class="link-text">View changes</span></div>
+      <div class="pal"><input value="Go to…" aria-label="search" readonly><div class="pi">Inbox <kbd>G I</kbd></div><div class="pi sel">Release notes <kbd>↵</kbd></div><div class="pi">Settings <kbd>⌘ ,</kbd></div></div>
+      <div class="toast"><span class="dot"></span>Saved as a draft</div>
+      <div class="composer"><span>Ask anything…</span><span class="send">↑</span></div>
+    </div>
+  </div>
+</template>
+<script>
+  const t = document.getElementById("demo");
+  document.querySelectorAll("[data-demo]").forEach(el => {
+    el.appendChild(t.content.cloneNode(true));
+    const tag = document.createElement("span"); tag.className = "tag";
+    tag.textContent = el.classList.contains("dark") ? "dark" : "light"; el.appendChild(tag);
+  });
+</script>
+</body>
+</html>

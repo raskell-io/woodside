@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+
+{% block body_class %}landing{% endblock body_class %}
+
+{% block body %}
+{% include "partials/icons.html" %}
+{%- set inv = load_data(path="data/invariants.json") %}
+{%- set patterns = get_section(path="patterns/_index.md") %}
+
+<header class="site-nav">
+  <div class="site-nav__inner">
+    <a class="site-brand" href="{{ get_url(path='/') }}" aria-label="Woodside home">
+      <svg class="site-brand__mark" aria-hidden="true"><use href="#i-mark"/></svg>
+      <span>Woodside</span>
+    </a>
+    <nav class="site-nav__links" aria-label="Main">
+      <a href="{{ get_url(path='/docs/') }}">Guide</a>
+      <a href="{{ get_url(path='/patterns/') }}">Patterns</a>
+      <a href="{{ get_url(path='/docs/tokens/') }}">Tokens</a>
+      <a href="{{ get_url(path='/docs/agents/') }}">For agents</a>
+    </nav>
+    <div class="site-nav__actions">
+      <button class="ws-icon-button" type="button" data-site-theme aria-label="Theme: system" data-tip="Theme: system" data-tip-side="bottom">
+        <svg class="ws-icon" aria-hidden="true"><use href="#i-auto"/></svg>
+      </button>
+      <a class="ws-button ws-button--primary" href="{{ get_url(path='/docs/') }}">Get started</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="site-hero">
+    <p class="site-hero__eyebrow ws-rise-in"><span class="site-pill site-pill--draft">{{ config.extra.status }}</span> Open source, MIT</p>
+    <h1 class="site-hero__title ws-rise-in" style="--ws-stagger: 30ms">The calm frame around<br>your agent-first app.</h1>
+    <p class="site-hero__lead ws-rise-in" style="--ws-stagger: 60ms">Woodside is a small set of UI patterns for chat-style application shells: a quiet title bar, an app rail, a collapsible sidebar, a command palette and a composer. Each one ships with the reasoning behind it, so your coding agent can adapt it to your project and prove it kept what matters.</p>
+    <div class="site-hero__cta ws-rise-in" style="--ws-stagger: 90ms">
+      <a class="ws-button ws-button--primary site-button-lg" href="{{ get_url(path='/docs/') }}">Get started <svg class="ws-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+      <a class="ws-button ws-button--outline site-button-lg" href="{{ get_url(path='/patterns/') }}">Browse the patterns</a>
+    </div>
+  </section>
+
+  <section class="site-preview ws-pop-in" style="--ws-stagger: 140ms" aria-label="Live preview">
+    <div class="site-demo site-demo--hero">
+      <div class="site-demo__chrome">
+        <span class="site-demo__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="site-demo__path">Live: the shell example, running the real library</span>
+        <a class="site-demo__open" href="/patterns/shell/examples/app.html" target="_blank" rel="noopener">Open<svg class="ws-icon" aria-hidden="true"><use href="#i-external"/></svg></a>
+      </div>
+      <iframe class="site-demo__frame" src="/patterns/shell/examples/app.html" title="Live example of the Woodside shell" style="height: 600px"></iframe>
+    </div>
+    <p class="site-preview__hint">Try it: press <kbd class="ws-kbd" data-site-mod>⌘K</kbd> inside the preview, collapse the sidebar, hover the rail, write a message.</p>
+  </section>
+
+  <section class="site-section">
+    <div class="site-features">
+      <article class="site-feature">
+        <h2>Reasoning ships with the code</h2>
+        <p>Every pattern comes with its intent, its trade-offs and a list of invariants. An agent reads why the sidebar collapses the way it does before it touches the CSS.</p>
+      </article>
+      <article class="site-feature">
+        <h2>Copied in, not wrapped</h2>
+        <p>Projects take the source and the metadata into their own tree. Your agent edits local code with the intent at hand, not a black box behind a version number.</p>
+      </article>
+      <article class="site-feature">
+        <h2>One look, many stacks</h2>
+        <p>A framework-free core of CSS and a small ES module works in plain HTML. Svelte, React and Phoenix LiveView adapters render the same DOM, so one stylesheet and one test suite cover them all.</p>
+      </article>
+      <article class="site-feature">
+        <h2>Motion with manners</h2>
+        <p>Soft landings, a slight spring for things that pop, layout that never reflows mid-animation. With reduced motion turned on, it all collapses to a millisecond.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="site-section site-split">
+    <div>
+      <p class="site-eyebrow">Invariants, not vibes</p>
+      <h2 class="site-section__title">{{ inv.total }} promises, each one a test.</h2>
+      <p>“Looks about right” is not something an agent can check. So every pattern names what must survive any adaptation, and every one of those sentences is a Playwright test. Change the width, the colours, the markup around it: if the tests still pass, the pattern is still the pattern.</p>
+      <p><a href="{{ get_url(path='/docs/agents/') }}">How agents use Woodside <svg class="ws-icon site-inline-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></p>
+    </div>
+    <ul class="site-invariants site-invariants--card">
+      {%- set picks = ["sidebar.no-reflow", "titlebar.lead-matches-columns", "command-palette.hover-selects-without-scroll", "composer.ime-enter-ignored", "rail.pinned-persist", "foundation.reduced-motion"] %}
+      {%- for pick in picks %}
+      {%- set pat = pick | split(pat=".") | first %}
+      {%- for i in inv.patterns[pat] | default(value=[]) %}{% if i.id == pick %}
+      <li>
+        <svg class="ws-icon" aria-hidden="true"><use href="#i-check"/></svg>
+        <div><span class="site-invariants__text">{{ i.text }}</span><code class="site-invariants__id">{{ i.id }}</code></div>
+      </li>
+      {%- endif %}{% endfor %}
+      {%- endfor %}
+    </ul>
+  </section>
+
+  <section class="site-section site-split site-split--code">
+    <div>
+      <p class="site-eyebrow">Quick start</p>
+      <h2 class="site-section__title">No build step required.</h2>
+      <p>One stylesheet, one module, and a tiny head script that restores the sidebar and theme before the first paint. Behaviour attaches through <code>data-ws-*</code> attributes, so server-rendered markup works as is.</p>
+      <p><a href="{{ get_url(path='/docs/') }}">Read the guide <svg class="ws-icon site-inline-icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a></p>
+    </div>
+    <div class="site-prose site-prose--code">{{ section.content | safe }}</div>
+  </section>
+
+  <section class="site-section">
+    <p class="site-eyebrow">The first set</p>
+    <h2 class="site-section__title">Six patterns that make a shell.</h2>
+    <ul class="site-cards site-cards--compact">
+      {%- for p in patterns.pages %}{% if p.slug != "tooltip" %}
+      <li class="site-card">
+        <a class="site-card__link" href="{{ p.permalink }}">
+          {% set focus = p.slug %}{% include "partials/schematic.html" %}
+          <span class="site-card__title">{{ p.title }}</span>
+          <span class="site-card__text">{{ p.description }}</span>
+        </a>
+      </li>
+      {%- endif %}{% endfor %}
+    </ul>
+  </section>
+
+  <section class="site-section">
+    <p class="site-eyebrow">Adapters</p>
+    <h2 class="site-section__title">Same DOM everywhere.</h2>
+    <div class="site-table-wrap">
+    <table class="site-table site-roadmap">
+      <thead><tr><th scope="col">Adapter</th><th scope="col">What you get</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+        <tr><td>Core</td><td>CSS custom properties from the tokens, pattern styles in <code>@layer woodside</code>, a dependency-free ES module with <code>init()</code></td><td><span class="site-pill site-pill--ready">ready</span></td></tr>
+        <tr><td>Svelte 5</td><td>Components with runes, SSR-safe, SvelteKit static adapter</td><td><span class="site-pill">planned</span></td></tr>
+        <tr><td>Phoenix LiveView</td><td>HEEx function components, LiveView hooks over the core, the shell as a layout with slots</td><td><span class="site-pill">planned</span></td></tr>
+        <tr><td>React</td><td>Function components for the Next.js App Router, client components only where behaviour needs them</td><td><span class="site-pill">planned</span></td></tr>
+      </tbody>
+    </table>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div>
+      <a class="site-brand" href="{{ get_url(path='/') }}"><svg class="site-brand__mark" aria-hidden="true"><use href="#i-mark"/></svg><span>Woodside</span></a>
+      <p class="site-muted">Named after the redwood hill town above Silicon Valley: tree and place in one word.</p>
+    </div>
+    <nav aria-label="Footer">
+      <a href="{{ get_url(path='/docs/') }}">Guide</a>
+      <a href="{{ get_url(path='/patterns/') }}">Patterns</a>
+      <a href="{{ get_url(path='/docs/tokens/') }}">Tokens</a>
+      <a href="{{ get_url(path='/docs/agents/') }}">For agents</a>
+    </nav>
+    <p class="site-muted">MIT licence · a <a href="https://raskell.io">raskell.io</a> project</p>
+  </div>
+</footer>
+{% endblock body %}

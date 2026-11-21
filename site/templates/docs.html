@@ -1,0 +1,140 @@
+{#- The documentation layout. It is built with Woodside itself: shell, title bar, rail, sidebar and
+    command palette, using the same markup the examples use. -#}
+{% extends "base.html" %}
+
+{% block body_class %}docs{% endblock body_class %}
+
+{% block body %}
+{% include "partials/icons.html" %}
+{%- set docs = get_section(path="docs/_index.md") %}
+{%- set patterns = get_section(path="patterns/_index.md") %}
+{%- set here = current_path %}
+{%- if "/docs/tokens" in here %}{% set app = "tokens" %}
+{%- elif "/patterns" in here %}{% set app = "patterns" %}
+{%- elif "/docs" in here %}{% set app = "guide" %}
+{%- else %}{% set app = "home" %}{% endif %}
+
+<div class="ws-shell" data-ws-shell>
+  <header class="ws-titlebar">
+    <div class="ws-titlebar__lead">
+      <a class="ws-titlebar__brand" href="{{ get_url(path='/') }}">
+        <svg class="ws-titlebar__mark" aria-hidden="true"><use href="#i-mark"/></svg>
+        <span class="ws-titlebar__wordmark">Woodside</span>
+      </a>
+      <button class="ws-icon-button ws-titlebar__toggle" type="button" data-ws-sidebar-toggle aria-controls="site-sidebar"
+              aria-label="Toggle sidebar" data-tip="Toggle sidebar" data-tip-side="bottom">
+        <svg class="ws-icon" aria-hidden="true"><use href="#i-sidebar"/></svg>
+      </button>
+    </div>
+    <div class="ws-titlebar__bar">
+      <h1 class="ws-titlebar__title">{% block doc_title %}{% if page is defined %}{{ page.title }}{% else %}{{ section.title }}{% endif %}{% endblock doc_title %}</h1>
+      <div class="ws-titlebar__actions">
+        {% block title_actions %}{% endblock title_actions %}
+        <button class="ws-icon-button site-search-button" type="button" data-ws-palette-open aria-controls="site-palette" aria-keyshortcuts="Meta+K Control+K">
+          <svg class="ws-icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <span>Search</span>
+          <kbd class="ws-kbd" data-site-mod>⌘K</kbd>
+        </button>
+        <button class="ws-icon-button" type="button" data-site-theme aria-label="Theme: system" data-tip="Theme: system" data-tip-side="bottom">
+          <svg class="ws-icon" aria-hidden="true"><use href="#i-auto"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <nav class="ws-rail" aria-label="Site" data-ws-rail data-ws-default-pinned="home,guide,patterns,tokens">
+    <ul class="ws-rail__apps">
+      {%- for a in [["home", "/", "Home", "i-home"], ["guide", "/docs/", "Guide", "i-book"], ["patterns", "/patterns/", "Patterns", "i-shapes"], ["tokens", "/docs/tokens/", "Tokens", "i-swatch"]] %}
+      <li data-ws-app="{{ a[0] }}">
+        <a class="ws-rail__app" href="{{ get_url(path=a[1]) }}"{% if app == a[0] %} aria-current="page"{% endif %} data-tip="{{ a[2] }}" data-tip-side="right">
+          <svg class="ws-icon" aria-hidden="true"><use href="#{{ a[3] }}"/></svg>
+          <span class="ws-sr-only">{{ a[2] }}</span>
+        </a>
+      </li>
+      {%- endfor %}
+    </ul>
+    <div class="ws-rail__end">
+      <button class="ws-rail__app" type="button" data-ws-palette-open aria-controls="site-palette" aria-label="Search" data-tip="Search" data-tip-side="right">
+        <svg class="ws-icon" aria-hidden="true"><use href="#i-search"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <aside class="ws-sidebar" id="site-sidebar" aria-label="Documentation" data-ws-sidebar>
+    <div class="ws-sidebar__inner">
+      <nav class="ws-sidebar__body" aria-label="Documentation">
+        <section class="ws-sidebar__section" aria-labelledby="nav-guide">
+          <h2 class="ws-sidebar__heading" id="nav-guide">Guide</h2>
+          <ul class="ws-sidebar__list">
+            <li><a class="ws-sidebar__link" href="{{ docs.permalink }}"{% if here == "/docs/" %} aria-current="page"{% endif %}><span class="ws-sidebar__label">{{ docs.title }}</span></a></li>
+            {%- for p in docs.pages %}{% if p.slug != "tokens" %}
+            <li><a class="ws-sidebar__link" href="{{ p.permalink }}"{% if here == p.path %} aria-current="page"{% endif %}><span class="ws-sidebar__label">{{ p.title }}</span></a></li>
+            {%- endif %}{% endfor %}
+          </ul>
+        </section>
+        <section class="ws-sidebar__section" aria-labelledby="nav-patterns">
+          <h2 class="ws-sidebar__heading" id="nav-patterns">Patterns</h2>
+          <ul class="ws-sidebar__list">
+            <li><a class="ws-sidebar__link" href="{{ patterns.permalink }}"{% if here == "/patterns/" %} aria-current="page"{% endif %}><span class="ws-sidebar__label">Overview</span></a></li>
+            {%- for p in patterns.pages %}
+            <li><a class="ws-sidebar__link" href="{{ p.permalink }}"{% if here == p.path %} aria-current="page"{% endif %}>
+              <span class="ws-sidebar__label">{{ p.title }}</span>
+              {%- if p.extra.status != "draft" %}<span class="site-pill site-pill--{{ p.extra.status }}">{{ p.extra.status }}</span>{% endif %}
+            </a></li>
+            {%- endfor %}
+          </ul>
+        </section>
+        <section class="ws-sidebar__section" aria-labelledby="nav-ref">
+          <h2 class="ws-sidebar__heading" id="nav-ref">Reference</h2>
+          <ul class="ws-sidebar__list">
+            <li><a class="ws-sidebar__link" href="{{ get_url(path='/docs/tokens/') }}"{% if "/docs/tokens" in here %} aria-current="page"{% endif %}><span class="ws-sidebar__label">Design tokens</span></a></li>
+          </ul>
+        </section>
+      </nav>
+      <div class="ws-sidebar__foot site-version">
+        <span>v{{ config.extra.version }}</span>
+        <span>{{ config.extra.status }}</span>
+      </div>
+    </div>
+  </aside>
+
+  <main class="ws-page">
+    <div class="ws-page__main" data-ws-scroll>
+      <article class="ws-page__content site-doc">
+        {% block doc_content %}{% endblock doc_content %}
+        {% block pager %}{% endblock pager %}
+      </article>
+    </div>
+  </main>
+</div>
+
+<dialog class="ws-palette" id="site-palette" aria-label="Search the documentation" data-ws-palette>
+  <div class="ws-palette__search">
+    <svg class="ws-icon" aria-hidden="true"><use href="#i-search"/></svg>
+    <input class="ws-palette__input" type="text" placeholder="Search the docs…" aria-label="Search">
+    <kbd class="ws-kbd">esc</kbd>
+  </div>
+  <ul class="ws-palette__list" aria-label="Results"></ul>
+  <p class="ws-palette__empty" hidden>Nothing matches.</p>
+</dialog>
+
+{#- Every page and its headings, for the palette. Each entry ends with a comma; the final null is dropped in site.js. -#}
+<script type="application/json" id="site-index">[
+  {"label": "Home", "href": "{{ get_url(path='/') }}", "group": "Pages"},
+  {"label": {{ docs.title | json_encode() | safe }}, "href": "{{ docs.permalink }}", "group": "Guide"},
+  {%- for p in docs.pages %}
+  {"label": {{ p.title | json_encode() | safe }}, "href": "{{ p.permalink }}", "group": {% if p.slug == "tokens" %}"Reference"{% else %}"Guide"{% endif %}, "keywords": {{ p.description | default(value="") | json_encode() | safe }}},
+  {%- for h in p.toc %}
+  {"label": {{ h.title | json_encode() | safe }}, "hint": {{ p.title | json_encode() | safe }}, "href": "{{ h.permalink }}", "group": "Sections"},
+  {%- endfor %}
+  {%- endfor %}
+  {"label": "Patterns overview", "href": "{{ patterns.permalink }}", "group": "Patterns"},
+  {%- for p in patterns.pages %}
+  {"label": {{ p.title | json_encode() | safe }}, "hint": {{ p.extra.status | json_encode() | safe }}, "href": "{{ p.permalink }}", "group": "Patterns", "keywords": {{ p.description | default(value="") | json_encode() | safe }}},
+  {%- for h in p.toc %}
+  {"label": {{ h.title | json_encode() | safe }}, "hint": {{ p.title | json_encode() | safe }}, "href": "{{ h.permalink }}", "group": "Sections"},
+  {%- endfor %}
+  {%- endfor %}
+  null
+]</script>
+{% endblock body %}

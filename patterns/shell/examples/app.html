@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Woodside · Shell</title>
+  <script src="/packages/core/dist/woodside-head.js"></script>
+  <link rel="stylesheet" href="/packages/core/dist/woodside.css">
+  <script type="module">
+    import { init } from '/packages/core/dist/woodside.js';
+    window.woodside = init();
+
+    // Demo only: show a sent message at the end of the conversation.
+    document.addEventListener('woodside:composer-send', (event) => {
+      const p = document.createElement('p');
+      p.className = 'ws-rise-in';
+      const who = document.createElement('strong');
+      who.textContent = 'You: ';
+      p.append(who, event.detail.text);
+      document.querySelector('.ws-page__content').append(p);
+      const main = document.querySelector('.ws-page__main');
+      main.scrollTo({ top: main.scrollHeight, behavior: 'smooth' });
+    });
+  </script>
+</head>
+<body>
+  <div class="ws-shell" data-ws-shell>
+    <header class="ws-titlebar">
+      <div class="ws-titlebar__lead">
+        <a class="ws-titlebar__brand" href="/patterns/shell/examples/app.html">
+          <svg class="ws-titlebar__mark" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#mark"/></svg>
+          <span class="ws-titlebar__wordmark">Woodside</span>
+        </a>
+        <button class="ws-icon-button ws-titlebar__toggle" type="button" data-ws-sidebar-toggle aria-controls="sidebar"
+                aria-label="Toggle sidebar" data-tip="Toggle sidebar" data-tip-side="bottom">
+          <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#sidebar"/></svg>
+        </button>
+      </div>
+      <div class="ws-titlebar__bar">
+        <h1 class="ws-titlebar__title">Planning the trail map for the ridge walk</h1>
+        <div class="ws-titlebar__actions">
+          <button class="ws-icon-button" type="button" aria-label="Share" data-tip="Share" data-tip-side="bottom">
+            <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#share"/></svg>
+          </button>
+          <button class="ws-icon-button" type="button" aria-label="Page menu" aria-haspopup="menu" aria-expanded="false" data-tip="More" data-tip-side="bottom">
+            <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#more"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="ws-rail" aria-label="Apps" data-ws-rail data-ws-default-pinned="chat,projects,docs,tasks">
+      <ul class="ws-rail__apps">
+        <li data-ws-app="chat">
+          <a class="ws-rail__app" href="#chat" aria-current="page" data-tip="Chat" data-tip-side="right">
+            <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#chat"/></svg>
+            <span class="ws-sr-only">Chat</span>
+          </a>
+        </li>
+        <li data-ws-app="projects">
+          <a class="ws-rail__app" href="#projects" data-tip="Projects" data-tip-side="right">
+            <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#folder"/></svg>
+            <span class="ws-sr-only">Projects</span>
+          </a>
+        </li>
+        <li data-ws-app="docs">
+          <a class="ws-rail__app" href="#docs" data-tip="Docs" data-tip-side="right">
+            <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#book"/></svg>
+            <span class="ws-sr-only">Docs</span>
+          </a>
+        </li>
+        <li data-ws-app="tasks">
+          <a class="ws-rail__app" href="#tasks" data-tip="Tasks" data-tip-side="right">
+            <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#check"/></svg>
+            <span class="ws-sr-only">Tasks</span>
+            <span class="ws-rail__badge"><span aria-hidden="true">3</span><span class="ws-sr-only">, 3 new</span></span>
+          </a>
+        </li>
+        <li data-ws-app="calendar" hidden>
+          <a class="ws-rail__app" href="#calendar" data-tip="Calendar" data-tip-side="right">
+            <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#calendar"/></svg>
+            <span class="ws-sr-only">Calendar</span>
+          </a>
+        </li>
+        <li data-ws-app="notes" hidden>
+          <a class="ws-rail__app" href="#notes" data-tip="Notes" data-tip-side="right">
+            <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#note"/></svg>
+            <span class="ws-sr-only">Notes</span>
+          </a>
+        </li>
+      </ul>
+      <button class="ws-rail__app ws-rail__more" type="button" aria-label="More apps" data-tip="More apps" data-tip-side="right">
+        <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#apps"/></svg>
+      </button>
+      <div class="ws-rail__end">
+        <button class="ws-rail__app" type="button" data-ws-palette-open aria-controls="palette" aria-label="Search" aria-keyshortcuts="Meta+K Control+K"
+                data-tip="Search  ⌘K" data-tip-side="right">
+          <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#search"/></svg>
+        </button>
+        <button class="ws-rail__app" type="button" aria-label="Profile" aria-haspopup="menu" aria-expanded="false" data-tip="Profile" data-tip-side="right">
+          <span class="ws-avatar" aria-hidden="true">AK</span>
+        </button>
+      </div>
+    </nav>
+
+    <aside class="ws-sidebar" id="sidebar" aria-label="Conversations" data-ws-sidebar>
+      <div class="ws-sidebar__inner">
+        <div class="ws-sidebar__head">
+          <a class="ws-button ws-button--primary ws-sidebar__new" href="#new">
+            <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#plus"/></svg>
+            New chat
+          </a>
+        </div>
+        <nav class="ws-sidebar__body" aria-label="Recent conversations">
+          <section class="ws-sidebar__section" aria-labelledby="sb-today">
+            <h2 class="ws-sidebar__heading" id="sb-today">Today</h2>
+            <ul class="ws-sidebar__list">
+              <li><a class="ws-sidebar__link" href="#ridge" aria-current="page"><span class="ws-sidebar__label">Planning the trail map for the ridge walk</span></a></li>
+              <li><a class="ws-sidebar__link" href="#redwoods"><span class="ws-sidebar__label">Why redwoods need the summer fog</span></a></li>
+              <li><a class="ws-sidebar__link" href="#cistern"><span class="ws-sidebar__label">Sizing a rainwater cistern</span></a></li>
+            </ul>
+          </section>
+          <section class="ws-sidebar__section" aria-labelledby="sb-week">
+            <h2 class="ws-sidebar__heading" id="sb-week">Previous 7 days</h2>
+            <ul class="ws-sidebar__list">
+              <li><a class="ws-sidebar__link" href="#oak"><span class="ws-sidebar__label">Coast live oak or valley oak for the yard</span></a></li>
+              <li><a class="ws-sidebar__link" href="#bread"><span class="ws-sidebar__label">Sourdough starter schedule</span></a></li>
+              <li><a class="ws-sidebar__link" href="#bike"><span class="ws-sidebar__label">Gear ratios for steep fire roads</span></a></li>
+              <li><a class="ws-sidebar__link" href="#letter"><span class="ws-sidebar__label">Letter to the parks department about the creek trail</span></a></li>
+            </ul>
+          </section>
+          <section class="ws-sidebar__section" aria-labelledby="sb-older">
+            <h2 class="ws-sidebar__heading" id="sb-older">Older</h2>
+            <ul class="ws-sidebar__list">
+              <li><a class="ws-sidebar__link" href="#garden"><span class="ws-sidebar__label">Native plants that survive deer</span></a></li>
+              <li><a class="ws-sidebar__link" href="#stars"><span class="ws-sidebar__label">Dark-sky spots within an hour</span></a></li>
+              <li><a class="ws-sidebar__link" href="#fire"><span class="ws-sidebar__label">Defensible space checklist</span></a></li>
+            </ul>
+          </section>
+        </nav>
+      </div>
+    </aside>
+
+    <main class="ws-page">
+      <div class="ws-page__main" data-ws-scroll>
+        <article class="ws-page__content" data-ws-stagger>
+          <p class="ws-rise-in"><strong>You:</strong> I want a loop of about 12 km along the ridge that starts and ends at the same car park, with one good viewpoint and shade for the afternoon stretch.</p>
+          <p class="ws-rise-in"><strong>Assistant:</strong> Here is a loop that fits. Start north on the fire road, which climbs steadily for the first 3 km and is exposed, so do it while the morning is cool. At the saddle, take the single-track east; it drops into a redwood gully where it stays shaded for most of the next 4 km.</p>
+          <p class="ws-rise-in">The viewpoint is a short spur at kilometre 7, about ten minutes off the loop. On a clear day you see the bay to the east and the ocean to the west; when the fog is in, you look down on it, which is worth the detour on its own.</p>
+          <p class="ws-rise-in">From the spur, the return follows the creek trail back down. It is narrow in places and can be muddy after rain, so shoes with grip help. Allow three and a half to four hours with stops.</p>
+          <p class="ws-rise-in"><strong>You:</strong> Where can we refill water?</p>
+          <p class="ws-rise-in"><strong>Assistant:</strong> There is no reliable water on the ridge itself. The trailhead has a tap, and the picnic area at the bottom of the creek trail has another. Carry at least two litres each for the first half; the climb is where you will drink most.</p>
+          <p class="ws-rise-in">If you would like, I can mark the route, the spur and both taps on a map, and add the distances between them.</p>
+          <p class="ws-rise-in"><strong>You:</strong> Yes, and note where the shade starts.</p>
+          <p class="ws-rise-in"><strong>Assistant:</strong> Done. The shade starts just past the saddle, at 3.2 km, where the single-track enters the gully. It continues to 7.1 km, opens up briefly at the viewpoint spur, and returns once you reach the creek at 8.4 km.</p>
+          <p class="ws-rise-in">The map has the car park at the bottom left, the climb shown in orange, the shaded section in green, and the taps as small blue drops.</p>
+          <p class="ws-rise-in">One more note: the gate on the fire road closes at sunset. Starting before ten gives you a comfortable margin even with a long lunch at the viewpoint.</p>
+          <p class="ws-rise-in">Enjoy the walk.</p>
+        </article>
+      </div>
+      <p class="ws-page__note">Answers can be wrong. Check trail conditions before you go.</p>
+      <div class="ws-page__footer">
+        <form class="ws-composer" data-ws-composer>
+          <textarea class="ws-composer__input" name="message" rows="1" placeholder="Reply…" aria-label="Message" data-ws-primary-input></textarea>
+          <div class="ws-composer__actions">
+            <button class="ws-icon-button" type="button" aria-label="Attach a file" data-tip="Attach">
+              <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#paperclip"/></svg>
+            </button>
+            <button class="ws-composer__send" type="submit" aria-label="Send" disabled>
+              <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#arrow-up"/></svg>
+            </button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <dialog class="ws-palette" id="palette" aria-label="Command palette" data-ws-palette>
+    <div class="ws-palette__search">
+      <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#search"/></svg>
+      <input class="ws-palette__input" type="text" placeholder="Search or jump to…" aria-label="Search">
+      <kbd class="ws-kbd">esc</kbd>
+    </div>
+    <ul class="ws-palette__list" aria-label="Results"></ul>
+    <p class="ws-palette__empty" hidden>Nothing matches.</p>
+  </dialog>
+</body>
+</html>

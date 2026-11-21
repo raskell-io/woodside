@@ -1,0 +1,59 @@
+/* Woodside tooltip: attribute-driven, CSS only.
+   <button aria-label="Search" data-tip="Search" data-tip-side="right">…</button>
+   The tip is visual only. The element must carry its own accessible name (aria-label or text). */
+
+@layer woodside.patterns {
+  :where([data-tip]) { position: relative; }
+
+  [data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    z-index: 60;
+    left: 50%;
+    bottom: calc(100% + 8px);
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: var(--ws-color-ink);
+    color: var(--ws-color-surface-1);
+    box-shadow: var(--ws-shadow-raised);
+    font: var(--ws-font-weight-medium) var(--ws-font-size-sm) / var(--ws-font-line-height-tight) var(--ws-font-family-sans);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 3px);
+    transition:
+      opacity var(--ws-motion-duration-fast) var(--ws-motion-ease-out),
+      transform var(--ws-motion-duration-fast) var(--ws-motion-ease-out),
+      visibility 0s linear var(--ws-motion-duration-fast);
+  }
+
+  [data-tip-side="bottom"]::after { bottom: auto; top: calc(100% + 8px); transform: translate(-50%, -3px); }
+  [data-tip-side="right"]::after { left: calc(100% + 10px); bottom: auto; top: 50%; transform: translate(-3px, -50%); }
+  [data-tip-side="left"]::after { left: auto; right: calc(100% + 10px); bottom: auto; top: 50%; transform: translate(3px, -50%); }
+
+  /* Shown after a short delay on hover or keyboard focus; hidden at once. */
+  @media (hover: hover) {
+    [data-tip]:hover::after {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+      transition-delay: var(--ws-motion-duration-tooltip-delay);
+    }
+  }
+  [data-tip]:focus-visible::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+    transition-delay: var(--ws-motion-duration-tooltip-delay);
+  }
+  @media (hover: hover) {
+    [data-tip-side="right"]:hover::after,
+    [data-tip-side="left"]:hover::after { transform: translate(0, -50%); }
+  }
+  [data-tip-side="right"]:focus-visible::after,
+  [data-tip-side="left"]:focus-visible::after { transform: translate(0, -50%); }
+
+  /* A tip never covers an open popup it belongs to. */
+  [data-tip][aria-expanded="true"]::after { display: none; }
+}

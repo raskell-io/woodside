@@ -1,0 +1,195 @@
+/* Woodside foundation: base type and colour, motion primitives, feedback, focus, scrollbars,
+   theme crossfade and reduced motion. Every pattern builds on these. */
+
+@layer woodside.base {
+  *, *::before, *::after { box-sizing: border-box; }
+
+  :root {
+    font-family: var(--ws-font-family-sans);
+    font-size: var(--ws-font-size-base);
+    line-height: var(--ws-font-line-height-base);
+    color: var(--ws-color-ink);
+    background: var(--ws-color-surface-1);
+    accent-color: var(--ws-color-accent);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-size-adjust: 100%;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body { margin: 0; }
+
+  ::selection { background: var(--ws-color-selection); color: inherit; }
+
+  a { color: var(--ws-color-accent-text); }
+
+  /* Keyboard focus is always visible; pointer focus draws no ring (:focus-visible does the telling). */
+  :focus-visible {
+    outline: 2px solid var(--ws-color-focus);
+    outline-offset: 2px;
+  }
+  :focus:not(:focus-visible) { outline: none; }
+
+  /* Anything waiting on a server says so at once. */
+  [aria-busy="true"] { cursor: progress; }
+  :is(button, .ws-button, .ws-icon-button, form)[aria-busy="true"] { opacity: 0.6; }
+
+  /* Thin, quiet scrollbars in scrolling panes. */
+  .ws-scroll {
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ws-color-line-strong) transparent;
+  }
+
+  .ws-icon {
+    width: var(--ws-size-icon);
+    height: var(--ws-size-icon);
+    flex: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .ws-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .ws-kbd {
+    display: inline-flex;
+    align-items: center;
+    min-width: 20px;
+    height: 20px;
+    padding: 0 5px;
+    border-radius: var(--ws-radius-sm);
+    box-shadow: inset 0 0 0 1px var(--ws-color-line-strong);
+    color: var(--ws-color-ink-muted);
+    font: var(--ws-font-weight-medium) var(--ws-font-size-xs) / 1 var(--ws-font-family-sans);
+    justify-content: center;
+  }
+
+  /* Buttons. Hover and focus glide; a pressed button gives a little. */
+  .ws-button,
+  .ws-icon-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ws-space-3);
+    height: var(--ws-size-control);
+    border: 0;
+    border-radius: var(--ws-radius-md);
+    background: transparent;
+    color: var(--ws-color-ink);
+    font: inherit;
+    font-weight: var(--ws-font-weight-medium);
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--ws-motion-duration-fast) var(--ws-motion-ease-out),
+      color var(--ws-motion-duration-fast) var(--ws-motion-ease-out),
+      box-shadow var(--ws-motion-duration-fast) var(--ws-motion-ease-out),
+      opacity var(--ws-motion-duration-fast) var(--ws-motion-ease-out),
+      transform var(--ws-motion-duration-fast) var(--ws-motion-ease-out);
+  }
+  .ws-button { padding: 0 var(--ws-space-4); }
+  .ws-icon-button { width: var(--ws-size-control); padding: 0; color: var(--ws-color-ink-muted); }
+  .ws-button:hover,
+  .ws-icon-button:hover { background: var(--ws-color-hover); color: var(--ws-color-ink); }
+  .ws-button:active:not(:disabled),
+  .ws-icon-button:active:not(:disabled) { transform: scale(0.97); }
+  .ws-button:disabled,
+  .ws-icon-button:disabled { cursor: default; opacity: 0.45; }
+
+  .ws-button--primary { background: var(--ws-color-accent); color: var(--ws-color-accent-ink); }
+  .ws-button--primary:hover {
+    background: color-mix(in oklab, var(--ws-color-accent) 88%, var(--ws-color-accent-ink));
+    color: var(--ws-color-accent-ink);
+  }
+  .ws-button--outline { box-shadow: inset 0 0 0 1px var(--ws-color-line-strong); }
+
+  .ws-avatar {
+    display: inline-grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--ws-color-sun);
+    color: var(--ws-color-sun-ink);
+    font-size: var(--ws-font-size-xs);
+    font-weight: var(--ws-font-weight-semibold);
+    letter-spacing: 0.02em;
+  }
+
+  /* Motion primitives. Delay comes from --ws-stagger (set by the stagger helper) so lists cascade. */
+  @keyframes ws-rise-in {
+    from { opacity: 0; transform: translateY(8px); }
+  }
+  @keyframes ws-pop-in {
+    from { opacity: 0; transform: translateY(6px) scale(0.97); }
+  }
+  @keyframes ws-pop-out {
+    to { opacity: 0; transform: translateY(4px) scale(0.98); }
+  }
+  @keyframes ws-fade-in {
+    from { opacity: 0; }
+  }
+  @keyframes ws-fade-out {
+    to { opacity: 0; }
+  }
+  @keyframes ws-grow-y {
+    from { opacity: 0; transform: scaleY(0.6); }
+  }
+
+  .ws-rise-in {
+    animation: ws-rise-in var(--ws-motion-duration-base) var(--ws-motion-ease-out) var(--ws-stagger, 0ms) both;
+  }
+  .ws-pop-in {
+    animation: ws-pop-in var(--ws-motion-duration-base) var(--ws-motion-ease-spring) var(--ws-stagger, 0ms) both;
+  }
+  .ws-fade-in {
+    animation: ws-fade-in var(--ws-motion-duration-base) var(--ws-motion-ease-out) var(--ws-stagger, 0ms) both;
+  }
+  .ws-grow-y {
+    transform-origin: top;
+    animation: ws-grow-y var(--ws-motion-duration-base) var(--ws-motion-ease-out) var(--ws-stagger, 0ms) both;
+  }
+
+  /* Theme change: crossfade colours instead of flashing. The class is set for one theme duration. */
+  .ws-theme-fading,
+  .ws-theme-fading *,
+  .ws-theme-fading *::before,
+  .ws-theme-fading *::after {
+    transition:
+      background-color var(--ws-motion-duration-theme) var(--ws-motion-ease-out),
+      color var(--ws-motion-duration-theme) var(--ws-motion-ease-out),
+      border-color var(--ws-motion-duration-theme) var(--ws-motion-ease-out),
+      fill var(--ws-motion-duration-theme) var(--ws-motion-ease-out),
+      stroke var(--ws-motion-duration-theme) var(--ws-motion-ease-out) !important;
+  }
+
+  /* Reduced motion: every animation and transition collapses to ~1 ms. !important inside a layer
+     outranks normal and !important declarations from later layers and unlayered styles. */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after, ::backdrop {
+      animation-duration: 1ms !important;
+      animation-delay: 0ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 1ms !important;
+      transition-delay: 0ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}

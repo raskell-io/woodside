@@ -1,0 +1,116 @@
+/* Woodside rail: a narrow strip of app icons. The active app's indicator grows into place with the
+   spring; tooltips come from the tooltip pattern (data-tip, data-tip-side="right"). */
+
+@layer woodside.patterns {
+  .ws-rail {
+    grid-column: 1;
+    grid-row: 2 / -1; /* down to the window's bottom edge, alongside the panel's inset */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ws-space-2);
+    min-height: 0;
+    padding: var(--ws-space-3) 0;
+    background: var(--ws-color-surface-3); /* same surface as the title bar: together they are the frame */
+    position: relative;
+    z-index: 2; /* tooltips float over the sidebar */
+  }
+
+  .ws-rail__apps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ws-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .ws-rail__apps > li { display: flex; }
+  .ws-rail__apps > li[hidden] { display: none; }
+
+  .ws-rail__app {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: var(--ws-size-rail-item);
+    height: var(--ws-size-rail-item);
+    padding: 0;
+    border: 0;
+    border-radius: var(--ws-radius-md);
+    background: transparent;
+    color: var(--ws-color-ink-muted);
+    text-decoration: none;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color var(--ws-motion-duration-fast) var(--ws-motion-ease-out),
+      color var(--ws-motion-duration-fast) var(--ws-motion-ease-out),
+      transform var(--ws-motion-duration-fast) var(--ws-motion-ease-out);
+  }
+  .ws-rail__app:hover { background: var(--ws-color-hover); color: var(--ws-color-ink); }
+  .ws-rail__app:active { transform: scale(0.97); }
+
+  .ws-rail__app[aria-current="page"],
+  .ws-rail__app[aria-current="true"] {
+    background: var(--ws-color-accent-soft);
+    color: var(--ws-color-ink);
+  }
+
+  /* The indicator: a short bar on the rail's leading edge. It grows from nothing with the spring. */
+  .ws-rail__app::before {
+    content: "";
+    position: absolute;
+    left: calc((var(--ws-size-rail-item) - var(--ws-size-rail)) / 2);
+    top: 9px;
+    bottom: 9px;
+    width: 3px;
+    border-radius: 0 3px 3px 0;
+    background: var(--ws-color-accent);
+    transform: scaleY(0);
+    opacity: 0;
+    transition:
+      transform var(--ws-motion-duration-base) var(--ws-motion-ease-spring),
+      opacity var(--ws-motion-duration-fast) var(--ws-motion-ease-out);
+  }
+  .ws-rail__app[aria-current="page"]::before,
+  .ws-rail__app[aria-current="true"]::before {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+
+  .ws-rail__badge {
+    position: absolute;
+    top: -2px;
+    right: -3px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    border-radius: 8px;
+    background: var(--ws-color-sun);
+    color: var(--ws-color-sun-ink);
+    box-shadow: 0 0 0 2px var(--ws-color-surface-3);
+    font-size: 10.5px;
+    font-weight: var(--ws-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 16px;
+    text-align: center;
+    pointer-events: none;
+    animation: ws-pop-in var(--ws-motion-duration-base) var(--ws-motion-ease-spring) both;
+  }
+  .ws-rail__badge[hidden] { display: none; }
+
+  .ws-rail__end {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ws-space-2);
+    margin-top: auto;
+  }
+
+  .ws-rail__divider {
+    width: 20px;
+    height: 1px;
+    margin: var(--ws-space-1) 0;
+    background: var(--ws-color-line);
+    border: 0;
+  }
+}

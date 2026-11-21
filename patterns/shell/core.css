@@ -1,0 +1,100 @@
+/* Woodside shell: the frame. Title bar across the top; below it the rail, the sidebar and the page.
+   Full viewport height; only the page's main area scrolls. The columns are defined here once, and the
+   title bar reuses them through subgrid, so its leading area always matches rail + sidebar.
+
+   The title bar and the rail are one frame (same surface, no line between them) that wraps around the
+   content. The sidebar and the page sit inside it as one panel with four rounded corners, inset from
+   the window's right and bottom edges by a fourth column and a third row (--ws-size-panel-inset).
+
+   The panel is drawn by ::after alone: a rounded box over columns 2–3 with a hairline inside and a very
+   wide shadow in the frame colour outside. That shadow fills everything beyond the curve, at all four
+   corners and at any sidebar width; the rail and title bar sit above it in the same colour. Because
+   column 2 starts at the rail's edge, the corners stay put while the sidebar collapses. */
+
+@layer woodside.patterns {
+  body:has(> .ws-shell) { height: 100dvh; overflow: hidden; }
+
+  .ws-shell {
+    --_rail: var(--ws-size-rail);
+    --_sidebar: var(--ws-size-sidebar);
+    --_inset: var(--ws-size-panel-inset);
+    display: grid;
+    grid-template-columns: var(--_rail) var(--_sidebar) minmax(0, 1fr) var(--_inset);
+    grid-template-rows: var(--ws-size-titlebar) minmax(0, 1fr) var(--_inset);
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: var(--ws-color-surface-3);
+    transition: grid-template-columns var(--ws-motion-duration-slow) var(--ws-motion-ease-out);
+  }
+
+  .ws-shell::after {
+    content: "";
+    grid-column: 2 / 4;
+    grid-row: 2;
+    z-index: 1; /* over the panel's contents, under the rail (2) and title bar (3) and their tooltips */
+    border-radius: var(--ws-radius-panel);
+    box-shadow:
+      inset 0 0 0 1px var(--ws-color-line),
+      0 0 0 100vmax var(--ws-color-surface-3);
+    pointer-events: none;
+  }
+
+  /* Desktop: a collapsed sidebar is a zero-width column. Narrow screens: the sidebar leaves the grid
+     and becomes an overlay (see sidebar/core.css), so its column is always zero. */
+  @media (min-width: 768px) {
+    :root[data-sidebar="collapsed"] .ws-shell { --_sidebar: 0px; }
+  }
+  @media (max-width: 767.98px) {
+    .ws-shell { --_sidebar: 0px; }
+  }
+
+  .ws-page {
+    grid-column: 3;
+    grid-row: 2;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    min-width: 0;
+    min-height: 0;
+    background: var(--ws-color-surface-1);
+  }
+
+  .ws-page__main {
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--ws-color-line-strong) transparent;
+    scrollbar-gutter: stable;
+  }
+
+  /* The reading column. Content rises in on entry. */
+  .ws-page__content {
+    max-width: var(--ws-size-content);
+    margin: 0 auto;
+    padding: var(--ws-space-6) var(--ws-space-6) var(--ws-space-7);
+    animation: ws-rise-in var(--ws-motion-duration-base) var(--ws-motion-ease-out) both;
+  }
+
+  .ws-page__note {
+    margin: 0 auto;
+    padding: 0 var(--ws-space-6) var(--ws-space-2);
+    max-width: var(--ws-size-content);
+    width: 100%;
+    color: var(--ws-color-ink-muted);
+    font-size: var(--ws-font-size-xs);
+    text-align: center;
+  }
+
+  .ws-page__footer {
+    width: 100%;
+    max-width: calc(var(--ws-size-content) + 2 * var(--ws-space-5));
+    margin: 0 auto;
+    padding: var(--ws-space-2) var(--ws-space-5) var(--ws-space-5);
+  }
+
+  @media (max-width: 767.98px) {
+    .ws-page__content { padding: var(--ws-space-5) var(--ws-space-5) var(--ws-space-6); }
+    .ws-page__footer { padding: var(--ws-space-2) var(--ws-space-3) var(--ws-space-3); }
+  }
+}

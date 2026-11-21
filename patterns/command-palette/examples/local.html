@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Woodside · Command palette (local sources)</title>
+  <script src="/packages/core/dist/woodside-head.js"></script>
+  <link rel="stylesheet" href="/packages/core/dist/woodside.css">
+  <style>
+    main { max-width: 560px; margin: 15vh auto; padding: 0 16px; }
+    h1 { font-size: var(--ws-font-size-lg); font-weight: var(--ws-font-weight-medium); }
+    output { display: block; margin-top: 16px; color: var(--ws-color-ink-muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Command palette</h1>
+    <p>Press <kbd class="ws-kbd">⌘</kbd> <kbd class="ws-kbd">K</kbd> (or <kbd class="ws-kbd">Ctrl</kbd> <kbd class="ws-kbd">K</kbd>), or use the button. Results come from two local sources: commands and pages.</p>
+    <button class="ws-button ws-button--outline" type="button" data-ws-palette-open id="opener">Open palette</button>
+    <output id="last" aria-live="polite">Nothing chosen yet.</output>
+  </main>
+
+  <dialog class="ws-palette" id="palette" aria-label="Command palette" data-ws-palette>
+    <div class="ws-palette__search">
+      <svg class="ws-icon" aria-hidden="true"><use href="/patterns/shell/examples/icons.svg#search"/></svg>
+      <input class="ws-palette__input" type="text" placeholder="Type a command or search…" aria-label="Search">
+      <kbd class="ws-kbd">esc</kbd>
+    </div>
+    <ul class="ws-palette__list" aria-label="Results"></ul>
+    <p class="ws-palette__empty" hidden>Nothing matches.</p>
+  </dialog>
+
+  <script type="module">
+    import { attachPalette, listSource } from '/packages/core/dist/woodside.js';
+
+    const last = document.getElementById('last');
+    const say = (text) => () => (last.textContent = text);
+
+    const commands = listSource([
+      { id: 'new-chat', label: 'New chat', hint: '⌘N', group: 'Commands', run: say('Started a new chat') },
+      { id: 'toggle-sidebar', label: 'Toggle sidebar', group: 'Commands', run: say('Toggled the sidebar') },
+      { id: 'theme-light', label: 'Theme: light', group: 'Commands', keywords: 'appearance', run: say('Light theme') },
+      { id: 'theme-dark', label: 'Theme: dark', group: 'Commands', keywords: 'appearance', run: say('Dark theme') },
+      { id: 'theme-system', label: 'Theme: system', group: 'Commands', keywords: 'appearance', run: say('System theme') },
+      { id: 'shortcuts', label: 'Keyboard shortcuts', hint: '?', group: 'Commands', run: say('Shortcuts') },
+    ]);
+    const pages = listSource(
+      [
+        'Planning the trail map for the ridge walk', 'Why redwoods need the summer fog', 'Sizing a rainwater cistern',
+        'Coast live oak or valley oak for the yard', 'Sourdough starter schedule', 'Gear ratios for steep fire roads',
+        'Letter to the parks department', 'Native plants that survive deer', 'Dark-sky spots within an hour',
+        'Defensible space checklist', 'Creek restoration volunteer days', 'Mushroom walk after the first rain',
+        'Fog drip measurements', 'Banana slug field notes', 'Trail work tool list', 'Madrone bark and why it peels',
+      ].map((label, i) => ({ id: `page-${i + 1}`, label, group: 'Pages', run: say(`Opened “${label}”`) })),
+    );
+
+    window.palette = attachPalette(document.getElementById('palette'), { sources: [commands, pages] });
+    document.getElementById('palette').addEventListener('woodside:palette-select', (e) => {
+      window.lastSelected = e.detail.value;
+    });
+  </script>
+</body>
+</html>
