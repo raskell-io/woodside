@@ -1,4 +1,8 @@
-# Woodside
+<p align="center">
+  <a href="https://github.com/raskell-io/woodside/blob/main/SPEC.md">
+    <img src=".github/assets/banner.png" alt="Woodside, UI patterns: Patterns for chat-style app shells." width="100%">
+  </a>
+</p>
 
 Agent-first UI patterns for application shells in the style of desktop AI chat clients: a quiet title bar, an app rail, a collapsible sidebar, a command palette and a chat-style composer, with smooth, organic motion. Each pattern ships with the reasoning behind it as structured metadata, so a coding agent can adapt it to a project and check that the adaptation kept what matters.
 
